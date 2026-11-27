@@ -163,15 +163,16 @@ python -m behave              # 21 scenarios passed</pre>
 </div>
 
 <h2>9 · Honest notes</h2>
-<p>• Not built yet: S4 edit club profile, and the stretch stories S18 QR check-in, S19 reminder, S20 membership requests, S21 monthly report. • The look follows Phive Clubs (phive.pt), studied for this project; none of its code, images or fonts are used. • The UI kit and a large part of the application code were written with an AI assistant (Claude), directed and reviewed by the team; those commits carry a <code>Co-Authored-By</code> line. • Photos are illustrations from Wikimedia Commons under free licences, credited on the site.</p>
+<p>• In progress, one per member (section 10): S4, S18, S19, S20. Not planned for this release: S21 monthly report. • The look follows Phive Clubs (phive.pt), studied for this project; none of its code, images or fonts are used. • The UI kit and a large part of the application code were written with an AI assistant (Claude), directed and reviewed by the team; those commits carry a <code>Co-Authored-By</code> line. • Photos are illustrations from Wikimedia Commons under free licences, credited on the site.</p>
 
 <h2>10 · Who explains what</h2>
-<table class="fill">
-<tr><th style="width:24%">Member</th><th style="width:38%">Part of the code</th><th>Stories · pull requests</th></tr>
-<tr><td>Mohamed Samy</td><td></td><td></td></tr>
-<tr><td>Hamza Khaled</td><td></td><td></td></tr>
-<tr><td>Sami Mohamed</td><td></td><td></td></tr>
-<tr><td>Ahmed Abdelhaleem</td><td></td><td></td></tr>
-<tr><td>Zeyad Ali</td><td></td><td></td></tr>
+<table>
+<tr><th style="width:20%">Member</th><th style="width:44%">Part of the code</th><th>Stories · pull request</th></tr>
+<tr><td>Mohamed Samy</td><td><code>seats.py</code>, <code>tests/test_seats.py</code>, <code>waiting_list.feature</code>: the key rule; project set-up and CI</td><td>S10 S12 S13 S14 · main</td></tr>
+<tr><td>Hamza Khaled</td><td><code>checkin.py</code>: ticket codes and check-in at the door</td><td>S18 · PR #__</td></tr>
+<tr><td>Sami Mohamed</td><td><code>members.py</code>: membership requests</td><td>S20 · PR #__</td></tr>
+<tr><td>Ahmed Abdelhaleem</td><td><code>reminders.py</code>: reminder the day before</td><td>S19 · PR #__</td></tr>
+<tr><td>Zeyad Ali</td><td><code>clubs.py</code>: edit the club profile</td><td>S4 · PR #__</td></tr>
 </table>
+<p><small>Rows 2 to 5 are the plan on 27 November. Before printing: write each pull-request number, and remove any part that was not merged.</small></p>
 </body></html>
