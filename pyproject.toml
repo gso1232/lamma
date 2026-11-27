@@ -1,0 +1,17 @@
+[project]
+name = "lamma"
+version = "0.1.0"
+description = "Lamma - Student Clubs & Events Hub (Team 12, SET 312)"
+requires-python = ">=3.10"
+dependencies = ["flask>=3.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["src/lamma/static"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]

@@ -1,0 +1,8 @@
+flask>=3.0
+gunicorn>=22.0; sys_platform != "win32"
+
+# development and CI
+pytest>=8.0
+pytest-cov>=5.0
+behave>=1.2.6
+ruff>=0.6
