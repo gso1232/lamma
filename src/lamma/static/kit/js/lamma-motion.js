@@ -51,7 +51,7 @@ function bind(el) {
 
 // ---------- §2 split-text titles: letters from scale 3 and a small random turn ----------
 function split(el) {
-  const s = new Split(el, { type: "chars", charsClass: "char" });
+  const s = new Split(el, { type: "words,chars", charsClass: "char" }); // words too, so a line never breaks inside a word
   g.set(s.chars, { display: "inline-block", opacity: 0 });
   once(el, () => g.fromTo(s.chars, { opacity: 0, scale: 3, rotation: () => g.utils.random(-10, 10, 2) },
     { opacity: 1, scale: 1, rotation: 0, stagger: .025, duration: .5, ease: "expo.out" }));

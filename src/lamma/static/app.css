@@ -25,4 +25,19 @@
 
 .lm-actions form { display: contents; }
 
+/* a club on the Clubs page: photo behind; name, short text and buttons stacked in three rows, so nothing sits on top of anything else */
+.a-club { position: relative; min-height: clamp(420px, 56vw, 820px); border-radius: 12px; overflow: hidden; display: grid; grid-template-rows: 1fr auto auto;
+  gap: 18px; padding: 28px 16px clamp(28px, 5vw, 64px); color: var(--lm-white); text-align: center; }
+.a-club > .lm-ph { position: absolute; inset: 0; }
+.a-club > :not(.lm-ph) { position: relative; }
+.a-club-main { align-self: center; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(10px, 3vw, 48px); }
+.a-club-main .t2 { font-size: min(clamp(120px, 66.414px + 13.74vw, 300px), calc((100vw - 2 * var(--lm-pad) - 40px) / (var(--n, 8) * .47))); } /* --n = letters in the name */
+.a-club-kind { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.a-club-blurb { color: var(--lm-accent-light); max-width: 46ch; margin: 0 auto; }
+.a-club-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+/* the drawing on a choice tile (log in: who you are; new event: which room) */
+.lm-choice > .lm-ph { display: flex; align-items: center; justify-content: center; }
+.lm-choice > .lm-ph svg { width: 44px; height: 44px; max-width: none; }
+
 @media (prefers-reduced-motion: reduce) { .a-toast { transition: none; } }

@@ -5,7 +5,7 @@
 <div class="lm-anchors l1"><div class="lm-anchors-list"><a href="#overview">Overview</a><a href="#events">Events</a><a href="#week">This week</a></div><i class="lm-anchors-progress"></i></div>
 {% endblock %}
 {% block content %}
-<section class="lm-chead" data-lm="chead" id="overview">
+<section class="lm-chead" data-lm="chead" id="overview" style="--n:{{ club.short | length }};--m:{{ club.kind | length + 5 }}">
   {{ ui.photo(club.photo, club.name ~ ", wide shot of a session", class="is-quiet") }}
   <div class="lm-ticker l1"><div class="lm-ticker-track">{% for _ in range(6) %}<span>{{ club.name }} · {{ upcoming | length }} upcoming</span>{% endfor %}</div></div>
   <h1 class="lm-chead-name">{{ club.short }}</h1><span class="script">{{ club.kind | lower }} club</span>

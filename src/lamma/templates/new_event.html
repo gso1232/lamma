@@ -9,7 +9,7 @@
     <fieldset class="lm-form-block"><legend class="l1">Choose the room</legend>
       <div class="lm-choices" data-lm="choices" role="radiogroup" aria-label="Room">
         {% for room in rooms[:6] %}
-        <button type="button" class="lm-choice" role="radio" aria-checked="{{ 'true' if form.get('room') == room else 'false' }}" data-room="{{ room }}"><span class="lm-ph" data-photo="{{ room }}"></span><span class="t6">{{ room }}</span></button>
+        <button type="button" class="lm-choice" role="radio" aria-checked="{{ 'true' if form.get('room') == room else 'false' }}" data-room="{{ room }}"><span class="lm-ph is-quiet">{{ ui.pict(room) }}</span><span class="t6">{{ room }}</span></button>
         {% endfor %}
       </div></fieldset>
     <div class="lm-form-block"><span class="l1">Fill in the details</span>
