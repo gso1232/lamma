@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lamma - implementation handout</title>
+<style>
+@page { size: A4; margin: 13mm 13mm 12mm; }
+* { box-sizing: border-box; }
+body { font: 10.4px/1.42 "Segoe UI", Arial, sans-serif; color: #1b1b1b; margin: 0; }
+h1 { font-size: 21px; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 12.5px; margin: 11px 0 4px; padding-bottom: 2px; border-bottom: 1.5px solid #1b1b1b; }
+p { margin: 3px 0; }
+.sub { color: #555; margin-top: 2px; }
+table { border-collapse: collapse; width: 100%; margin-top: 3px; }
+th, td { border: 1px solid #bdbdbd; padding: 2.5px 5px; text-align: left; vertical-align: top; }
+th { background: #1b1b1b; color: #fff; font-weight: 600; }
+code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9.2px; }
+pre { font-size: 8.5px; }
+.dec code { word-break: break-all; }
+pre { background: #f3f3f3; border: 1px solid #d5d5d5; padding: 5px 7px; margin: 3px 0; white-space: pre-wrap; line-height: 1.32; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.box { border: 1.5px solid #1b1b1b; padding: 5px 8px; margin-top: 5px; }
+.page { break-after: page; }
+.fill td { height: 21px; }
+small { color: #555; }
+</style></head><body>
+
+<div class="page">
+<h1>Lamma · implementation handout</h1>
+<p class="sub">Team 12 · SET 312 Agile Software Engineering · Idea #5 Student Clubs &amp; Events Hub · Dr Cherry Aly · project evaluation, week of 5 December</p>
+
+<div class="box"><b>In one sentence:</b> every club lists its events, a student reserves a seat in one click, Student Affairs approves each event first; when an event is full new students join a waiting list, and when someone cancels the first person waiting gets the seat automatically.</div>
+
+<div class="cols">
+<div>
+<h2>1 · Stack</h2>
+<table>
+<tr><td><b>Language / framework</b></td><td>Python 3.12, Flask 3 (server-rendered pages, Jinja templates)</td></tr>
+<tr><td><b>Database</b></td><td>SQLite, one file, plain SQL (no ORM)</td></tr>
+<tr><td><b>Front end</b></td><td>Our own UI kit: CSS + one motion module (GSAP, Lenis). No framework.</td></tr>
+<tr><td><b>Tests</b></td><td>pytest (65 tests, 94% coverage), behave (21 Gherkin scenarios, 91 steps)</td></tr>
+<tr><td><b>Static analysis</b></td><td>Ruff (rules E, F, I, B), clean</td></tr>
+<tr><td><b>CI / CD</b></td><td>GitHub Actions on every pull request: ruff → pytest → behave. Dockerfile (gunicorn).</td></tr>
+</table>
+
+<h2>2 · Structure (<code>src/lamma/</code>)</h2>
+<table>
+<tr><th>File</th><th>Job</th><th>Stories</th></tr>
+<tr><td><code>seats.py</code></td><td><b>The key rule</b>: reserve, cancel, automatic promotion</td><td>S10 S12 S13 S14</td></tr>
+<tr><td><code>events.py</code></td><td>Create / approve / reject, room clash, queries for the pages</td><td>S3 S5–S9 S15 S16</td></tr>
+<tr><td><code>auth.py</code></td><td>Log in, roles, role-only pages, form token (CSRF)</td><td>S1</td></tr>
+<tr><td><code>views.py</code></td><td>One function per page. <b>No rules here</b>: it calls the two files above</td><td>all</td></tr>
+<tr><td><code>db.py</code>, <code>schema.sql</code></td><td>Connection, <code>transaction()</code>, 6 tables</td><td>—</td></tr>
+<tr><td><code>seed.py</code></td><td>The test week (invented clubs, students, events)</td><td>—</td></tr>
+<tr><td><code>ui.py</code>, <code>templates/</code></td><td>Dates, labels, SVG dials; the pages</td><td>S2 S11</td></tr>
+</table>
+<p><small>Request flow: browser → <code>views.py</code> → <code>seats.py</code> / <code>events.py</code> → SQLite → template → browser.</small></p>
+</div>
+
+<div>
+<h2>3 · Data model</h2>
+<table>
+<tr><th>Table</th><th>Holds</th></tr>
+<tr><td><code>clubs</code></td><td>id, name, kind, room, blurb, photo</td></tr>
+<tr><td><code>users</code></td><td>email, name, <b>role</b> (student / admin / officer), club_id, password_hash</td></tr>
+<tr><td><code>events</code></td><td>club_id, title, date, start, end, room, <b>capacity ≥ 1</b>, <b>status</b> (pending / approved / rejected), reason</td></tr>
+<tr><td><code>places</code></td><td>event_id, user_id, <b>kind</b> (seat / waiting) · <code>UNIQUE(event_id, user_id)</code></td></tr>
+<tr><td><code>notices</code></td><td>user_id, text (shown once: “you were promoted”)</td></tr>
+<tr><td><code>meta</code></td><td>the day the test week was loaded for</td></tr>
+</table>
+<p><small>A seat and a waiting-list position are the same kind of row. The waiting order is the row id: who joined first has the smallest id, so a position is “how many waiting rows are before mine, plus one”.</small></p>
+
+<h2>4 · Roles</h2>
+<table>
+<tr><th>Role</th><th>Can do</th></tr>
+<tr><td>Student</td><td>Browse, reserve, join / leave the waiting list, cancel, My events</td></tr>
+<tr><td>Club admin</td><td>Create events (saved as Pending), see status + reason, see who is coming</td></tr>
+<tr><td>Student Affairs</td><td>See pending events oldest first, clash warning, approve, reject with a reason</td></tr>
+</table>
+<p><small><code>@role_required("officer")</code> on a view sends everyone else to Log in (or 403 on a POST). A club admin cannot approve their own event.</small></p>
+</div>
+</div>
+
+<h2>5 · The key rule, as code (<code>src/lamma/seats.py</code>)</h2>
+<div class="cols">
+<pre>def reserve(db, event_id, user_id, today):
+    with transaction(db):            # BEGIN IMMEDIATE
+        event = _open_event(db, event_id, today)
+        if standing(db, event_id, user_id)["state"] != "none":
+            raise SeatError("You already have a place...")
+        full = seats_taken(db, event_id) &gt;= event["capacity"]
+        kind = "waiting" if full else "seat"
+        db.execute("INSERT INTO places (event_id, user_id, kind)"
+                   " VALUES (?, ?, ?)", (event_id, user_id, kind))
+        return standing(db, event_id, user_id)</pre>
+<pre>def cancel(db, event_id, user_id, today):
+    with transaction(db):
+        ...delete the student's row from places...
+        if place["kind"] == "waiting":
+            return None      # people behind move up by themselves
+        first = db.execute("SELECT id, user_id FROM places"
+            " WHERE event_id = ? AND kind = 'waiting'"
+            " ORDER BY id LIMIT 1", (event_id,)).fetchone()
+        if first is None:
+            return None      # nobody waiting: the seat is free
+        db.execute("UPDATE places SET kind='seat' WHERE id=?", ...)
+        ...add a notice for the promoted student...
+        return first["user_id"]</pre>
+</div>
+<p><small>(shortened for print; the full file is 100 lines)</small></p>
+</div>
+
+<h1 style="font-size:16px">Lamma · decisions, tests and how to run it</h1>
+<h2>5b · Decisions the key rule keeps</h2>
+<table class="dec">
+<tr><th style="width:27%">Decision (Product Owner)</th><th>How the code keeps it</th><th style="width:33%">Test that proves it</th></tr>
+<tr><td>One place per student per event</td><td><code>UNIQUE(event_id, user_id)</code> + the <code>standing()</code> check</td><td><code>test_a_student_cannot_hold_two_places</code></td></tr>
+<tr><td>Seats never below zero, even if two students click at the same moment</td><td>Every write is one <code>BEGIN IMMEDIATE</code> transaction: SQLite takes the write lock first, so the second request waits and then sees the seat is gone</td><td><code>test_two_students_reserving_the_last_seat_at_the_same_moment</code> (two threads)</td></tr>
+<tr><td>First come, first served; promotion is automatic</td><td><code>ORDER BY id LIMIT 1</code> in <code>cancel()</code></td><td><code>test_a_cancellation_promotes_the_first_person_waiting</code></td></tr>
+<tr><td>Only approved, not-yet-passed events can change</td><td><code>_open_event()</code> raises <code>SeatError</code></td><td><code>test_only_approved_events_take_reservations</code></td></tr>
+<tr><td>Rooms: 12–14 and 14–16 do not clash; 12–14 and 13–15 do</td><td><code>events.clashes()</code>: <code>a.start &lt; b.end and b.start &lt; a.end</code></td><td><code>test_touching_times_do_not_clash</code></td></tr>
+</table>
+
+<div class="cols">
+<div>
+<h2>6 · Tests</h2>
+<table>
+<tr><th>Where</th><th>What</th><th>Count</th></tr>
+<tr><td><code>tests/test_seats.py</code></td><td>The key rule, written before the code (TDD)</td><td>15</td></tr>
+<tr><td><code>tests/test_events.py</code></td><td>Create, approve, reject, clash, queries</td><td>23</td></tr>
+<tr><td><code>tests/test_pages.py</code></td><td>The pages, driven like a browser on the seeded week</td><td>27</td></tr>
+<tr><td><code>features/waiting_list.feature</code></td><td>Seats and the waiting list (incl. a Scenario Outline)</td><td>10 scenarios</td></tr>
+<tr><td><code>features/event_approval.feature</code></td><td>Create, approve, reject, room clash</td><td>8 scenarios</td></tr>
+<tr><td><code>features/login.feature</code></td><td>Roles and wrong password</td><td>3 scenarios</td></tr>
+</table>
+<pre>Feature: Seats and the waiting list
+  Scenario: A seat frees up and the first person waiting gets it
+    Given the seats are taken by "Mona" and "Karim"
+    And the waiting list is "Sara" then "Omar"
+    When "Mona" cancels
+    Then "Sara" holds a seat
+    And "Omar" is number 1 on the waiting list
+    And the event has 0 seats left</pre>
+<p><small>Each Gherkin step calls the same function the page calls (<code>seats.reserve</code>, <code>events.approve</code>…), so a green scenario means the real rule works, not a copy of it.</small></p>
+</div>
+<div>
+<h2>7 · Run it</h2>
+<pre>python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python run.py                 # http://localhost:5000
+
+python -m ruff check .        # All checks passed!
+python -m pytest              # 65 passed
+python -m behave              # 21 scenarios passed</pre>
+<p><small>Test accounts (password <code>lamma123</code>): <code>sara.student@test.lamma</code>, <code>admin.robotics@test.lamma</code>, <code>officer@test.lamma</code>. Test data only: no real student records.</small></p>
+
+<h2>8 · Demo route (5 minutes)</h2>
+<table>
+<tr><td>1</td><td><b>Officer</b>: Approvals → the Hall A clash warning → reject with no reason (“A reason is required”) → approve Drone Basics</td></tr>
+<tr><td>2</td><td><b>Club admin</b>: New event with 0 seats (“Capacity must be at least 1”) → valid event → Pending in My club</td></tr>
+<tr><td>3</td><td><b>Student (Sara)</b>: Line-Follower Race, she is <b>#2</b> waiting → a student cancels → <b>#1</b> → another cancels → <b>she has a seat</b></td></tr>
+<tr><td>4</td><td>My events (Going / Waiting), then <code>pytest</code> and <code>behave</code> green in the terminal</td></tr>
+</table>
+</div>
+</div>
+
+<h2>9 · Honest notes</h2>
+<p>• Not built yet: S4 edit club profile, and the stretch stories S18 QR check-in, S19 reminder, S20 membership requests, S21 monthly report. • The look follows Phive Clubs (phive.pt), studied for this project; none of its code, images or fonts are used. • The UI kit and a large part of the application code were written with an AI assistant (Claude), directed and reviewed by the team; those commits carry a <code>Co-Authored-By</code> line. • Photos are illustrations from Wikimedia Commons under free licences, credited on the site.</p>
+
+<h2>10 · Who explains what</h2>
+<table class="fill">
+<tr><th style="width:24%">Member</th><th style="width:38%">Part of the code</th><th>Stories · pull requests</th></tr>
+<tr><td>Mohamed Samy</td><td></td><td></td></tr>
+<tr><td>Hamza Khaled</td><td></td><td></td></tr>
+<tr><td>Sami Mohamed</td><td></td><td></td></tr>
+<tr><td>Ahmed Abdelhaleem</td><td></td><td></td></tr>
+<tr><td>Zeyad Ali</td><td></td><td></td></tr>
+</table>
+</body></html>

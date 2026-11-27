@@ -4,6 +4,7 @@ Dates are counted from "today", so the seeded week always looks current.
 Every test account has the same password, TEST_PASSWORD.
 """
 
+import sqlite3
 from datetime import date, timedelta
 from functools import lru_cache
 
@@ -91,11 +92,21 @@ def filler_name(number):
     return f"Test student {number:02d}"
 
 
+def seeded_for(db):
+    """The day the test week in this database was loaded for, or None."""
+    try:
+        row = db.execute("SELECT value FROM meta WHERE key = 'seeded_for'").fetchone()
+    except sqlite3.OperationalError:      # an older database without the meta table
+        return None
+    return row["value"] if row else None
+
+
 def seed(db, today):
     """Empty the database and fill it with the test week, counted from `today` ("YYYY-MM-DD")."""
     day0 = date.fromisoformat(today)
     create_tables(db)
     with transaction(db):
+        db.execute("INSERT INTO meta (key, value) VALUES ('seeded_for', ?)", (today,))
         db.executemany(
             "INSERT INTO clubs (id, name, short, tagline, kind, room, color, blurb, photo) VALUES (?,?,?,?,?,?,?,?,?)",
             [(*club, f"club-{club[0]}.jpg") for club in CLUBS],

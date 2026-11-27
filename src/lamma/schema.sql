@@ -1,5 +1,6 @@
 -- Lamma database. Test data only: no real student records are ever stored here.
 
+DROP TABLE IF EXISTS meta;
 DROP TABLE IF EXISTS notices;
 DROP TABLE IF EXISTS places;
 DROP TABLE IF EXISTS events;
@@ -53,6 +54,12 @@ CREATE TABLE places (
     user_id  INTEGER NOT NULL REFERENCES users (id),
     kind     TEXT NOT NULL CHECK (kind IN ('seat', 'waiting')),
     UNIQUE (event_id, user_id)
+);
+
+-- Small facts about the database itself, e.g. the day the test week was loaded for.
+CREATE TABLE meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 
 -- Messages shown once on the user's next page (S17: "you were promoted").
