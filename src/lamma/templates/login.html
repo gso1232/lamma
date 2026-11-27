@@ -10,7 +10,7 @@
     <fieldset class="lm-form-block"><legend class="l1">Who are you?</legend>
       <div class="lm-choices" data-lm="choices" role="radiogroup" aria-label="Test account">
         {% for mail, role, short in [("sara.student@test.lamma", "Student", "sara.student"), ("admin.robotics@test.lamma", "Club admin", "admin.robotics"), ("officer@test.lamma", "Student Affairs", "officer")] %}
-        <button type="button" class="lm-choice" role="radio" aria-checked="{{ 'true' if email == mail else 'false' }}" data-email="{{ mail }}"><span class="lm-ph" data-photo="{{ role }}"></span><span class="t6">{{ role }}</span><small class="l2">{{ short }}</small></button>
+        <button type="button" class="lm-choice" role="radio" aria-checked="{{ 'true' if email == mail else 'false' }}" data-email="{{ mail }}"><span class="lm-ph is-quiet">{{ ui.pict(role) }}</span><span class="t6">{{ role }}</span><small class="l2">{{ short }}</small></button>
         {% endfor %}
       </div></fieldset>
     <div class="lm-form-block"><span class="l1">Your details</span>

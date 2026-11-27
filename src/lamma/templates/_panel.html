@@ -9,7 +9,7 @@
 {%- endmacro %}
 
 <button class="lm-drawer-close lm-circle" aria-label="Close">✕</button>
-<h2 class="lm-drawer-title" id="drawer-title">{{ e.title }}</h2>
+<h2 class="lm-drawer-title" id="drawer-title" style="--n:{{ e.title.split() | map('length') | max }}">{{ e.title }}</h2>
 <div class="lm-drawer-meta l1">
   <a href="{{ url_for('pages.club', club_id=e.club_id) }}" style="text-decoration:underline">{{ e.club_name }}</a>
   <span>{{ day_name(e.date) }} {{ short_date(e.date) }}</span><span>{{ e.start }}–{{ e.end }}</span><span>{{ e.room }}</span><span>{{ e.category }}</span>

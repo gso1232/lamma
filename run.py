@@ -17,4 +17,5 @@ if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 5000
     app = create_app()
     app.config["TEMPLATES_AUTO_RELOAD"] = True
+    app.jinja_env.auto_reload = True  # an edited template shows on the next refresh, no restart
     app.run(port=port)
