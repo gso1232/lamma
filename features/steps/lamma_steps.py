@@ -7,7 +7,6 @@ from behave import given, then, when
 
 from lamma import create_app, events, seats
 
-
 # ---------- helpers ----------
 
 def names_in(text):
