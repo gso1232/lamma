@@ -200,6 +200,19 @@ def test_demo_tools_can_be_switched_off(tmp_path):
     assert "Demo · test data" not in text(client.get("/"))
 
 
+def test_the_demo_week_is_loaded_again_on_a_new_day(tmp_path):
+    settings = {"DATABASE": str(tmp_path / "days.sqlite"), "TESTING": True, "CSRF": False}
+    monday = create_app({**settings, "TODAY": "2026-11-30"}).test_client()
+    login(monday, SARA)
+    monday.post(f"/events/{FOODBANK}/reserve")
+    assert "27 seats left" in text(monday.get("/events"))
+    same_day = create_app({**settings, "TODAY": "2026-11-30"}).test_client()
+    assert "27 seats left" in text(same_day.get("/events"))        # same day: nothing is lost
+    next_week = create_app({**settings, "TODAY": "2026-12-07"}).test_client()
+    page = text(next_week.get("/events"))
+    assert "28 seats left" in page and "27 seats left" not in page     # a fresh week, counted from the new day
+
+
 def test_an_unknown_page_is_a_404(client):
     response = client.get("/nope")
     assert response.status_code == 404

@@ -43,13 +43,13 @@ Every test account has the password `lamma123`.
 
 The **Demo · test data** panel (top right) switches account in one click and reloads the test week. It is on by default; start with `LAMMA_DEMO=0` to hide it.
 
-To load the test week again from the command line: delete `instance/lamma.sqlite` and start the app.
+The test week always starts today: in demo mode the app loads it again on the first start of each new day, so the events never look finished. To load it again by hand, use **Reset all test data** in the Demo panel, or delete `instance/lamma.sqlite` and start the app.
 
 ## Test it
 
 ```bash
 python -m ruff check .                                   # linter
-python -m pytest                                         # 64 unit and page tests
+python -m pytest                                         # 65 unit and page tests
 python -m pytest --cov=lamma --cov-report=term-missing   # with coverage (94%)
 python -m behave                                         # 21 Gherkin scenarios, 91 steps
 ```

@@ -7,14 +7,17 @@ from flask import Flask
 
 from . import auth, ui
 from .db import close_db, connect, today
-from .seed import seed
+from .seed import seed, seeded_for
+
+# the folder that holds src/: the database file goes in <project>/instance/
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def create_app(config=None):
-    app = Flask(__name__, instance_relative_config=True)
+    app = Flask(__name__)
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("LAMMA_SECRET", "dev-only-not-a-secret"),
-        DATABASE=os.path.join(app.instance_path, "lamma.sqlite"),
+        DATABASE=os.environ.get("LAMMA_DATABASE") or os.path.join(PROJECT_ROOT, "instance", "lamma.sqlite"),
         TODAY=os.environ.get("LAMMA_TODAY"),               # fix "today" for a demo or a test; empty = the real date
         DEMO_TOOLS=os.environ.get("LAMMA_DEMO", "1") == "1",  # the "Demo" panel: switch test account, reset test data
         CSRF=True,
@@ -43,7 +46,16 @@ def create_app(config=None):
         fill_database()
         click.echo("Test data loaded.")
 
+    def test_week_is_stale():
+        """True when the test week was loaded on an earlier day, so its events would look finished."""
+        with app.app_context():
+            db = connect(app.config["DATABASE"])
+            loaded_for = seeded_for(db)
+            db.close()
+            return loaded_for != today()
+
     app.fill_database = fill_database
-    if not os.path.exists(app.config["DATABASE"]):
+    # First start: load the test week. In demo mode, load it again each new day so it always starts today.
+    if not os.path.exists(app.config["DATABASE"]) or (app.config["DEMO_TOOLS"] and test_week_is_stale()):
         fill_database()
     return app
