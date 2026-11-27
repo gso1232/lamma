@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{% if opened %}{{ opened.title }} · {% endif %}Events · Lamma{% endblock %}
+{% block content %}
+{{ ui.pagehead("Events", "pick one") }}
+<section style="padding:40px var(--lm-pad) 140px">
+  <div class="lm-filter" data-lm="filter" role="group" aria-label="Filter by club" data-filter="club"><span class="lm-filter-label l1">Filter</span>
+    <button class="lm-pill l1" data-value="all" aria-pressed="true">All</button>
+    {% for c in clubs %}<button class="lm-pill l1" data-value="{{ c.id }}" aria-pressed="false">{{ c.short }}</button>{% endfor %}
+  </div>
+  <div class="lm-cards" data-lm="cards" style="margin-top:40px">
+    {% for e in upcoming %}{% include "_card.html" %}{% else %}<div style="grid-column:1/-1">{{ ui.empty("No upcoming events") }}</div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block footer %}
+{{ super() }}
+{# The drawer. A card opens it in place; /events?e=3 opens it straight away. #}
+<div class="lm-drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title"{% if opened %} data-open="{{ opened.id }}"{% endif %}>
+  <div class="lm-drawer-scrim"></div>
+  <div class="lm-drawer-panel">{% if opened %}{% with e = opened %}{% include "_panel.html" %}{% endwith %}{% endif %}</div>
+</div>
+{% endblock %}

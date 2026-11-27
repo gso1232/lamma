@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}My events · Lamma{% endblock %}
+{% block content %}
+{{ ui.pagehead("My events", "your week, " ~ user.name) }}
+<section style="padding:40px var(--lm-pad) 160px;border-top:1px solid rgb(246 197 72 / .25)">
+  <div class="lm-choices" data-lm="choices" role="group" aria-label="Show" data-filter="state">
+    <button class="lm-choice" data-value="all" aria-pressed="true"><span class="lm-num">{{ mine | length }}</span><span class="t6">All mine</span></button>
+    <button class="lm-choice" data-value="going" aria-pressed="false"><span class="lm-num">{{ going }}</span><span class="t6">Going</span></button>
+    <button class="lm-choice" data-value="waiting" aria-pressed="false"><span class="lm-num">{{ mine | length - going }}</span><span class="t6">Waiting</span></button>
+    <a class="lm-choice" href="{{ url_for('pages.events_page') }}"><span class="lm-num">+</span><span class="t6">Find more</span></a>
+  </div>
+  <div style="height:36px"></div>
+  {{ ui.days(days) }}
+  <div style="margin-top:40px" data-rows>
+    {% call ui.table(["", "Event", "When", "Duration", "Room", "Status"], "My events") %}
+      {% for e in mine %}{{ ui.row(e, e.standing) }}{% endfor %}
+      {% if mine %}{{ ui.empty("Nothing here", hidden=True) }}{% else %}{{ ui.empty("No events yet. Find one and save your seat.") }}{% endif %}
+    {% endcall %}
+  </div>
+</section>
+{% endblock %}

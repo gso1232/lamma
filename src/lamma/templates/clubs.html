@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Clubs · Lamma{% endblock %}
+{% block content %}
+{{ ui.pagehead("Clubs", "find your people") }}
+<p class="s2 up lm-center" style="max-width:500px;margin:40px auto 50px;color:var(--lm-accent)">{{ clubs | length }} clubs, one list. Open a club to see what it runs.</p>
+<section style="padding:0 var(--lm-pad) 120px;display:grid;gap:var(--lm-pad)">
+  {% for c in clubs %}
+  {% set n = counts[c.id] %}
+  <article data-lm="fade" style="position:relative;height:clamp(420px, 56vw, 820px);border-radius:12px;overflow:hidden">
+    {{ ui.photo(c.photo, c.name ~ " at work", class="is-quiet", style="position:absolute;inset:0") }}
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(12px,3vw,48px);color:var(--lm-white);padding:0 16px">
+      <h2 class="t2" style="text-align:center">{{ c.short }}</h2>
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:center"><span class="t6">{{ c.kind }}</span><span class="lm-oval l2">{{ c.room }}</span></div>
+    </div>
+    <p class="b1" style="position:absolute;left:0;right:0;bottom:calc(8% + 60px);text-align:center;color:var(--lm-accent-light);padding:0 24px">{{ c.blurb }}</p>
+    <div style="position:absolute;left:0;right:0;bottom:8%;display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+      <a class="lm-pill lm-pill--fill l1" href="{{ url_for('pages.club', club_id=c.id) }}">Explore club</a>
+      <a class="lm-pill l1" style="color:var(--lm-accent)" href="{{ url_for('pages.club', club_id=c.id) }}#events">{% if n %}{{ n }} upcoming event{{ "s" if n > 1 }}{% else %}No events yet{% endif %}</a>
+    </div>
+  </article>
+  {% else %}
+  {{ ui.empty("No clubs yet") }}
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ code }} · Lamma{% endblock %}
+{% block content %}
+{{ ui.pagehead(code | string, "oops") }}
+<section class="lm-center" style="padding:40px var(--lm-pad) 160px">
+  <p class="s2 up" style="max-width:500px;margin:0 auto 40px;color:var(--lm-accent)">{{ text }}</p>
+  <a class="lm-pill lm-pill--fill l1" href="{{ url_for('pages.home') }}">Back to Lamma</a>
+</section>
+{% endblock %}

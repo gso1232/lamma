@@ -73,7 +73,9 @@ def cancel(db, event_id, user_id, today):
     """
     with transaction(db):
         event = _open_event(db, event_id, today, "This event can no longer be changed.")
-        place = db.execute("SELECT id, kind FROM places WHERE event_id = ? AND user_id = ?", (event_id, user_id)).fetchone()
+        place = db.execute(
+            "SELECT id, kind FROM places WHERE event_id = ? AND user_id = ?", (event_id, user_id)
+        ).fetchone()
         if place is None:
             raise SeatError("You had no place on this event.")
         db.execute("DELETE FROM places WHERE id = ?", (place["id"],))

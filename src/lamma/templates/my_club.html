@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}My club's events · Lamma{% endblock %}
+{% block content %}
+{{ ui.pagehead("My club", club.short | lower) }}
+<section style="padding:40px var(--lm-pad) 60px;border-top:1px solid rgb(246 197 72 / .25)">
+  <p class="lm-center" style="margin-bottom:36px"><a class="lm-pill lm-pill--fill l1" href="{{ url_for('pages.new_event') }}">New event</a></p>
+  {% call ui.table(["", "Event", "When", "Room", "Seats", "Status"], club.name ~ " events", wide=True) %}
+    {% for e in rows %}
+    <div class="lm-row">
+      <span class="lm-cell-icon">{{ ui.icon(e.club_color, e.club_short) }}</span>
+      <span class="lm-cell-name"><span class="t6">{{ e.title }}</span><small class="l2">{{ e.category }}</small></span>
+      <span class="lm-time l1"><span>{{ day_name(e.date)[:3] }} {{ short_date(e.date) }} · {{ e.start }}</span><span class="end">— {{ e.end }}</span></span>
+      <span class="l1">{{ e.room }}</span>
+      <span class="l1">{% if e.status == "approved" %}{{ e.taken }}/{{ e.capacity }} · {{ e.waiting }} waiting{% else %}{{ e.capacity }} seats{% endif %}</span>
+      {% if e.status == "pending" %}<span class="lm-badge l2">Pending</span>
+      {% elif e.status == "rejected" %}<span><span class="lm-badge lm-badge--full l2">Rejected</span><span class="lm-warn l2">Reason: {{ e.reason }}</span></span>
+      {% elif e.past %}<span class="lm-badge l2">Ended</span>
+      {% else %}<span class="lm-badge lm-badge--going l2">Approved</span>{% endif %}
+    </div>
+    {% else %}{{ ui.empty("No events yet") }}{% endfor %}
+  {% endcall %}
+</section>
+<section style="padding:0 var(--lm-pad) 160px;max-width:900px;margin:0 auto">
+  <h2 class="callout" style="margin-bottom:10px">Who is coming</h2>
+  {% for e in open_events %}
+  {% set coming, waiting = who[e.id] %}
+  <details class="b1" style="margin-top:10px"><summary class="l1" style="cursor:pointer">{{ e.title }} · {{ coming | length }} coming · {{ waiting | length }} waiting</summary>
+    <p style="margin-top:10px;color:var(--lm-accent-light)"><b>Coming:</b> {{ coming | join(", ") or "nobody yet" }}</p>
+    <p style="margin-top:6px;color:var(--lm-accent-light)"><b>Waiting, in order:</b> {% for name in waiting %}{{ loop.index }}. {{ name }}{% if not loop.last %} · {% endif %}{% else %}nobody{% endfor %}</p>
+  </details>
+  {% else %}{{ ui.empty("No approved events yet") }}{% endfor %}
+</section>
+{% endblock %}

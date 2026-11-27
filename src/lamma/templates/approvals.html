@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Approvals · Lamma{% endblock %}
+{% block content %}
+{{ ui.pagehead("Approvals", "oldest first") }}
+<section style="padding:40px var(--lm-pad) 160px;border-top:1px solid rgb(246 197 72 / .25)">
+  <div class="lm-choices" data-lm="choices">
+    <div class="lm-choice" aria-pressed="true"><span class="lm-num">{{ counts.pending }}</span><span class="t6">Pending</span></div>
+    <div class="lm-choice"><span class="lm-num">{{ counts.approved }}</span><span class="t6">Approved</span></div>
+    <div class="lm-choice"><span class="lm-num">{{ counts.rejected }}</span><span class="t6">Rejected</span></div>
+  </div>
+  <div style="margin-top:40px">
+    {% call ui.table(["", "Event", "Requested", "When", "Room · seats", ""], "Events waiting for approval", wide=True) %}
+      {% for e in waiting %}
+      {% set clash = clashes[e.id] %}
+      <div class="lm-row{% if clash %} is-clash{% endif %}">
+        <span class="lm-cell-icon">{{ ui.icon(e.club_color, e.club_short) }}</span>
+        <span class="lm-cell-name"><span class="t6">{{ e.title }}</span><small class="l2">{{ e.club_name }}</small>
+          {% if clash %}<span class="lm-warn l2">⚠ {{ e.room }} is also {{ "booked" if clash[0].status == "approved" else "requested" }} {{ clash[0].start }}–{{ clash[0].end }} by {{ clash[0].title }}</span>{% endif %}</span>
+        <span class="l1">{{ short_date(e.requested_at[:10]) }} · {{ e.requested_at[11:] }}</span>
+        <span class="lm-time l1"><span>{{ day_name(e.date)[:3] }} {{ short_date(e.date) }} · {{ e.start }}</span><span class="end">— {{ e.end }}</span></span>
+        <span class="l1">{{ e.room }} · {{ e.capacity }}</span>
+        <span class="lm-actions">
+          <form method="post" action="{{ url_for('pages.approve', event_id=e.id) }}">{{ ui.csrf() }}<button class="lm-pill lm-pill--fill l1" type="submit">Approve</button></form>
+          <a class="lm-pill l1" href="{{ url_for('pages.approvals', reject=e.id) }}" data-no-curtain data-reject="{{ e.id }}">Reject</a>
+        </span>
+      </div>
+      {% else %}{{ ui.empty("Nothing is waiting for approval") }}{% endfor %}
+    {% endcall %}
+  </div>
+</section>
+{% endblock %}
+
+{% block footer %}
+{{ super() }}
+{# One hidden "reject" panel per pending event; the Reject button opens the matching one in the drawer.
+   The server checks the reason again: an empty reason comes back here with the message shown. #}
+<div class="lm-drawer" id="reject" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title"{% if rejecting %} data-open="{{ rejecting.id }}"{% endif %}>
+  <div class="lm-drawer-scrim"></div>
+  <div class="lm-drawer-panel">
+    {% for e in waiting %}
+    <div data-reject-panel="{{ e.id }}"{% if not rejecting or rejecting.id != e.id %} hidden{% endif %}>
+      <button class="lm-drawer-close lm-circle" aria-label="Close">✕</button>
+      <h2 class="lm-drawer-title"{% if rejecting and rejecting.id == e.id %} id="drawer-title"{% endif %}>Reject {{ e.title }}?</h2>
+      <div class="lm-drawer-meta l1"><span>{{ e.club_name }}</span><span>{{ day_name(e.date) }} {{ short_date(e.date) }}</span><span>{{ e.start }}–{{ e.end }}</span><span>{{ e.room }}</span></div>
+      {% set missing = rejecting and rejecting.id == e.id %}
+      <form method="post" action="{{ url_for('pages.reject', event_id=e.id) }}" novalidate data-reject-form>
+        {{ ui.csrf() }}
+        <div class="lm-fields" style="margin-top:50px;padding:0 16px">
+          <label class="lm-field is-wide{% if missing %} is-error{% endif %}"><span class="l2">Reason (the club admin sees this)</span>
+            <textarea name="reason" aria-describedby="reason-msg-{{ e.id }}"{% if missing %} aria-invalid="true"{% endif %}></textarea>
+            <span class="b1 lm-field-msg" id="reason-msg-{{ e.id }}"{% if not missing %} hidden{% endif %}>A reason is required</span></label>
+        </div>
+        <div class="lm-send" style="margin-bottom:120px"><button class="lm-pill lm-pill--dark lm-pill--big l1" type="submit">Reject event</button>
+          <button type="button" class="lm-pill lm-pill--big l1 lm-drawer-close" style="position:static">Keep it pending</button></div>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

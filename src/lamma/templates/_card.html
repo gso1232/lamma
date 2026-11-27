@@ -1,0 +1,13 @@
+{# One event card (S10, S11). Needs: e #}
+{% import "_ui.html" as ui with context %}
+{% set day, month = short_date(e.date).split(" ") %}
+<a class="lm-card" href="{{ url_for('pages.events_page', e=e.id) }}" data-event="{{ e.id }}" data-seats="{{ seat_state(e) }}"
+   data-club="{{ e.club_id }}" data-cat="{{ e.category }}"
+   aria-label="{{ e.title }}, {{ e.club_name }}, {{ day_name(e.date) }} {{ short_date(e.date) }}, {{ seat_label(e) }}">
+  <div class="lm-card-media">{{ ui.photo(e.photo, e.club_name ~ " event") }}</div>
+  <div class="lm-card-top"><span class="lm-date"><b>{{ day }}</b><span class="l2">{{ month }}</span></span><span class="l2" style="text-align:right">{{ e.start }}–{{ e.end }}<br><br>{{ e.room }}</span></div>
+  <div class="lm-card-foot">
+    <div class="lm-card-seats l2"><span>{{ seat_label(e) }}</span><span class="bar"><i style="width:{{ percent_taken(e) }}%"></i></span></div>
+    <div class="lm-card-row">{{ ui.icon(e.club_color, e.club_short) }}<span class="t6">{{ e.title }}</span><span class="lm-tag l2">{{ e.category }}</span></div>
+  </div>
+</a>
