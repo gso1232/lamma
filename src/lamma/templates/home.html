@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Lamma · every club, one place{% endblock %}
+{% block content %}
+{% set word %}<span class="lm-ribbon-word"><span class="first">Lamma</span><span class="last">Lamma</span></span>{% endset %}
+<section class="lm-hero" data-lm="hero">
+  {{ ui.photo("hero.jpg", "students at a club workshop, full width", class="lm-hero-media is-quiet") }}
+  {{ ui.photo("hero-card.jpg", "one moment from this week's event", class="lm-hero-card") }}
+  <div class="lm-ticker l1" style="position:absolute;left:0;right:0;top:calc(var(--lm-t1) / 2);z-index:2"><div class="lm-ticker-track">
+    {% for _ in range(2) %}{% for e in next_events %}<span>{{ day_name(e.date)[:3] }} {{ short_date(e.date) }} · {{ e.title }} · {% if e.left == 0 %}full, waiting list open{% else %}{{ seat_label(e) }}{% endif %}</span>{% endfor %}{% endfor %}
+  </div></div>
+  <div class="lm-ribbon" aria-hidden="true">
+    <div class="lm-ribbon-half top"><div class="lm-ribbon-track t1">{{ word }}{{ word }}</div><span class="lm-ribbon-side callout">Every club. One place.</span></div>
+    <div class="lm-ribbon-half bottom"><div class="lm-ribbon-track t1">{{ word }}{{ word }}</div><span class="lm-ribbon-side callout">Every club. One place.</span></div>
+  </div>
+  <h1 class="lm-sr">Lamma: every club, one place</h1>
+  <div class="lm-hero-cta"><span class="l1">This week on campus</span><a class="lm-pill lm-pill--fill l1" href="{{ url_for('pages.events_page') }}">See this week's events</a></div>
+</section>
+
+<section class="lm-section lm-center">
+  <p class="s2 up" data-lm="fade" style="max-width:500px;margin:0 auto 60px;color:var(--lm-accent)">Lamma lists every club's events, counts every seat, and moves the waiting list for you.</p>
+  <div class="lm-stack t3" data-lm="fade"><span class="line">Save</span><span class="line">your</span><span class="line">seat</span><span class="script" style="--s:clamp(40px, 20px + 4vw, 96px)">before it's gone</span></div>
+</section>
+
+<section style="padding:20px var(--lm-pad) 90px" id="how">
+  <div class="lm-stats" data-lm="fade"><div class="lm-stats-head callout">How a seat works on Lamma</div>
+    <div class="lm-stats-cells l1">
+      <div><span class="lm-stats-num">01</span>Reserve<br>in one tap</div>
+      <div><span class="lm-stats-num">02</span>Full? Join<br>the waiting list</div>
+      <div><span class="lm-stats-num">03</span>Someone cancels:<br>first in line gets it</div>
+      <div><span class="lm-stats-num">04</span>Every event<br>approved first</div>
+    </div></div>
+</section>
+
+<section class="lm-bold lm-yellow" data-lm="bold" style="height:90svh;padding:30px var(--lm-pad) 0"><div class="lm-bold-word">Together</div></section>
+
+<section class="lm-section" id="events">
+  <p class="s2 up lm-center" data-lm="fade" style="max-width:500px;margin:0 auto;color:var(--lm-accent)">Workshops, talks, races and open mics, from every club, earliest first.</p>
+  {{ ui.rolling("Events") }}
+  <div class="lm-cards lm-wrap" data-lm="cards" style="margin-top:40px">
+    {% for e in next_events %}{% include "_card.html" %}{% else %}<div style="grid-column:1/-1">{{ ui.empty("No upcoming events") }}</div>{% endfor %}
+  </div>
+  <p class="lm-center" style="margin-top:40px"><a class="lm-pill lm-pill--fill l1" href="{{ url_for('pages.events_page') }}">All {{ total }} upcoming events</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Photo credits · Lamma{% endblock %}
+{% block content %}
+{{ ui.pagehead("Credits", "thank you") }}
+<section style="padding:40px var(--lm-pad) 120px;max-width:980px;margin:0 auto">
+  <p class="b1" style="margin-bottom:28px;color:var(--lm-accent-light)">The photos on Lamma are illustrations. They come from Wikimedia Commons under free licences and do not show ECU clubs, students or events. Every club, student and event on this site is test data.</p>
+  {% for p in photos %}
+  <p class="b1" style="margin-top:14px;color:var(--lm-accent-light)"><b>{{ p.used_for }}</b> ·
+    <a href="{{ p.page }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ p.title }}</a>
+    by {{ p.artist or "unknown author" }} · {% if p.licence_url %}<a href="{{ p.licence_url }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ p.licence }}</a>{% else %}{{ p.licence }}{% endif %}{% if p.changes %} · {{ p.changes }}{% endif %}</p>
+  {% else %}
+  <p class="b1" style="color:var(--lm-accent-light)">No photos are used yet.</p>
+  {% endfor %}
+  <p class="b1" style="margin-top:36px;color:var(--lm-accent-light)">Fonts: Archivo, Oswald and Inter Tight (SIL Open Font Licence), Permanent Marker (Apache 2.0). Animation: GSAP and Lenis. The look and motion follow Phive Clubs (phive.pt, by Bürocratik), studied for this course project; none of its code, images or fonts are used.</p>
+</section>
+{% endblock %}

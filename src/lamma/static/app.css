@@ -1,0 +1,28 @@
+/* Lamma app · the few styles that are not part of the UI kit. */
+
+/* photos sit under text in the hero, the club cards and the club header: darken them so the type stays readable */
+.lm-ph.is-quiet > img { filter: brightness(.5) saturate(.9); }
+.lm-card-media .lm-ph > img { filter: brightness(.72); }
+
+/* floating message (the kit's toast, placed at the top of the page) */
+.a-toast { position: fixed; left: 50%; top: 18px; z-index: 90; transform: translate(-50%, -160%); transition: transform .6s cubic-bezier(.19, 1, .22, 1);
+  max-width: calc(100vw - 32px); pointer-events: none; }
+.a-toast.is-on { transform: translate(-50%, 0); }
+.a-toast .lm-toast { white-space: normal; text-align: center; box-shadow: 0 6px 24px rgb(0 0 0 / .35); }
+
+/* the demo panel: switch test account, reset the test week (only shown when LAMMA_DEMO=1) */
+.a-demo { position: fixed; top: 10px; right: 10px; z-index: 80; max-width: 280px; background: #0d0a02; color: #f3efd7; border: 1px solid #4a4230;
+  border-radius: 4px; font: 12px/1.4 system-ui, sans-serif; }
+.a-demo summary { cursor: pointer; padding: 6px 10px; color: #ffe000; list-style: none; }
+.a-demo summary::-webkit-details-marker { display: none; }
+.a-demo[open] { padding: 0 10px 10px; }
+.a-demo[open] summary { padding-left: 0; }
+.a-demo p { margin: 8px 0 4px; }
+.a-demo button { display: block; width: 100%; text-align: left; margin-top: 4px; padding: 5px 8px; border: 1px solid #4a4230; border-radius: 3px;
+  color: #f3efd7; background: #1c170b; font: inherit; cursor: pointer; }
+.a-demo button:hover { border-color: #ffe000; }
+.a-small { opacity: .7; }
+
+.lm-actions form { display: contents; }
+
+@media (prefers-reduced-motion: reduce) { .a-toast { transition: none; } }

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Log in · Lamma{% endblock %}
+{% block content %}
+<main class="lm-form">
+  <div class="lm-form-head"><h1 class="t4" data-lm="split">Log in</h1>
+    <span class="l1">{% if user %}Logged in as {{ user.email }}{% else %}Test accounts only · no real student data{% endif %}</span></div>
+  <form method="post" id="login-form" novalidate>
+    {{ ui.csrf() }}
+    <fieldset class="lm-form-block"><legend class="l1">Who are you?</legend>
+      <div class="lm-choices" data-lm="choices" role="radiogroup" aria-label="Test account">
+        {% for mail, role, short in [("sara.student@test.lamma", "Student", "sara.student"), ("admin.robotics@test.lamma", "Club admin", "admin.robotics"), ("officer@test.lamma", "Student Affairs", "officer")] %}
+        <button type="button" class="lm-choice" role="radio" aria-checked="{{ 'true' if email == mail else 'false' }}" data-email="{{ mail }}"><span class="lm-ph" data-photo="{{ role }}"></span><span class="t6">{{ role }}</span><small class="l2">{{ short }}</small></button>
+        {% endfor %}
+      </div></fieldset>
+    <div class="lm-form-block"><span class="l1">Your details</span>
+      {% if need and not failed %}<div class="lm-form-error b1" role="alert"><b class="l1">Log in first</b>That page is for {{ need }}.</div>{% endif %}
+      {% if failed %}<div class="lm-form-error b1" role="alert" id="login-error"><b class="l1">Not logged in</b>Email or password is incorrect</div>{% endif %}
+      <div class="lm-fields">
+        {% call ui.field("email", "E-mail", {}) %}<input name="email" type="email" autocomplete="username" required value="{{ email }}">{% endcall %}
+        {% call ui.field("password", "Password", {}) %}<input name="password" type="password" autocomplete="current-password" required{% if failed %} aria-invalid="true" autofocus{% endif %}>{% endcall %}
+      </div>
+      {% if demo %}<p class="b1" style="width:min(776px,100%);margin:18px auto 0;text-align:left;opacity:.75">Demo: every test account's password is <b>{{ test_password }}</b>.</p>{% endif %}
+    </div>
+    <div class="lm-send"><button class="lm-pill lm-pill--dark lm-pill--big l1" type="submit">Log in</button></div>
+  </form>
+</main>
+{% endblock %}

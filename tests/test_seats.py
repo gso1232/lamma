@@ -12,7 +12,6 @@ from lamma import seats
 from lamma.db import connect
 from lamma.seats import SeatError
 
-
 # ---------- S10: reserve a seat ----------
 
 def test_reserving_takes_one_seat(world):

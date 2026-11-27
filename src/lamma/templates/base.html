@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Lamma{% endblock %}</title>
+<meta name="description" content="Lamma lists every club's events, counts every seat, and moves the waiting list for you.">
+<meta name="csrf" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='kit/css/tokens.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='kit/css/kit.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<script src="{{ url_for('static', filename='kit/lib/gsap.min.js') }}"></script>
+<script src="{{ url_for('static', filename='kit/lib/ScrollTrigger.min.js') }}"></script>
+<script src="{{ url_for('static', filename='kit/lib/SplitText.min.js') }}"></script>
+<script src="{{ url_for('static', filename='kit/lib/lenis.min.js') }}"></script>
+</head>
+<body class="lm" data-page="{{ request.endpoint.split('.')[-1] if request.endpoint else 'error' }}">
+<div class="lm-curtain" aria-hidden="true"><div class="top"></div><div class="bottom"></div><div class="line"><div class="inner"></div></div></div>
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+<footer class="lm-footer">
+  <p class="l1 lm-center" style="margin-bottom:28px">Built by Team 12 · SET 312 Agile Software Engineering</p>
+  <div class="lm-team" data-lm="team">
+    {% for name, role in team %}<div class="lm-member"><span class="t5">{{ initials(name) }}</span><span class="l1">{{ name }}</span><span class="l2">{{ role }}</span></div>{% endfor %}
+  </div>
+  <p class="t5 lm-footer-line">Every club. Every seat. One place.</p>
+  <div class="lm-footer-legal s3 up">
+    <div><a href="{{ url_for('pages.home') }}#how">How seats work</a><span>Test data only · no real student records</span></div>
+    <div><a href="{{ url_for('pages.credits') }}">Photo credits</a><span>Lamma · Team 12</span></div>
+  </div>
+</footer>
+{% endblock %}
+
+<nav class="lm-bar-dock" aria-label="Main">
+  <div class="lm-bar">
+    <button class="lm-burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+    <a class="lm-mark" href="{{ url_for('pages.home') }}">Lamma</a>
+    <a class="lm-me" href="{{ url_for('pages.login') }}" aria-label="{% if user %}Logged in as {{ user.name }}{% else %}Log in{% endif %}"><span>{% if user %}{{ initials(user.name) }}{% else %}→{% endif %}</span></a>
+  </div>
+  {% block anchors %}{% endblock %}
+</nav>
+<div class="lm-menu" id="menu" hidden>
+  <div class="lm-menu-scrim"></div>
+  <div class="lm-menu-panel callout">
+    <div class="lm-menu-who l2"><span>{% if user %}{{ user.email }}{% else %}Not logged in{% endif %}</span>
+      {% if user %}<a href="{{ url_for('pages.logout') }}">Log out</a>{% else %}<a href="{{ url_for('pages.login') }}">Log in</a>{% endif %}</div>
+    {% for text, endpoint in menu %}<a href="{{ url_for(endpoint) }}"{% if endpoint == request.endpoint %} aria-current="page"{% endif %}>{{ text }}</a>{% endfor %}
+  </div>
+</div>
+
+{% if demo %}
+<details class="a-demo">
+  <summary>Demo · test data</summary>
+  <p>Logged in: <b>{{ user.name if user else "nobody" }}</b>{% if user %} ({{ user.role }}){% endif %}. Today is {{ day_name(today) }} {{ short_date(today) }}.</p>
+  <p>Switch to:</p>
+  {% for email, label in demo_accounts %}
+  <form method="post" action="{{ url_for('pages.demo_login_as') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="email" value="{{ email }}"><input type="hidden" name="back" value="{{ request.full_path.rstrip('?') }}">
+    <button type="submit">{{ label }}</button></form>
+  {% endfor %}
+  <form method="post" action="{{ url_for('pages.demo_reset') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><p><button type="submit">Reset all test data</button></p></form>
+  <p class="a-small">Password for every test account: {{ test_password }}</p>
+</details>
+{% endif %}
+
+<div id="toast" class="a-toast" role="status"></div>
+<script type="application/json" id="messages">{{ (get_flashed_messages() + take_notices()) | tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

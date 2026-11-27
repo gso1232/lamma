@@ -1,0 +1,65 @@
+{# Shared pieces, built only from the UI kit's classes (static/kit/css/kit.css). #}
+
+{% macro photo(name, label, class="", style="") -%}
+<div class="lm-ph {{ class }}" data-photo="{{ label }}"{% if style %} style="{{ style }}"{% endif %}>
+  {%- if has_photo(name) %}<img src="{{ url_for('static', filename='photos/' ~ name) }}" alt="" loading="lazy">{% endif -%}
+</div>
+{%- endmacro %}
+
+{% macro icon(color, short) -%}
+<span class="lm-icon" style="--lm-club:var(--lm-club-{{ color }}){% if color in WHITE_TEXT_CLUBS %};color:#fff{% endif %}" aria-hidden="true">{{ initials(short) }}</span>
+{%- endmacro %}
+
+{# The badge on a timetable row: where the student stands, or how full the event is (S11, S16). #}
+{% macro badge(e, standing=None) -%}
+  {%- if standing and standing.state == "going" -%}<span class="lm-badge lm-badge--going l2">Going</span>
+  {%- elif standing and standing.state == "waiting" -%}<span class="lm-badge lm-badge--wait l2">Waiting #{{ standing.position }}</span>
+  {%- elif e.left -%}<span class="lm-badge l2">{{ e.left }} left</span>
+  {%- else -%}<span class="lm-badge lm-badge--full l2">Full</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro row(e, standing=None) -%}
+<a class="lm-row{% if e.date == today %} lm-now{% endif %}" href="{{ url_for('pages.events_page', e=e.id) }}" style="color:inherit"
+   data-date="{{ e.date }}" data-state="{{ standing.state if standing else 'none' }}">
+  <span class="lm-cell-icon">{{ icon(e.club_color, e.club_short) }}</span>
+  <span class="lm-cell-name"><span class="t6">{{ e.title }}</span><small class="l2">{{ e.club_name }}</small></span>
+  <span class="lm-time l1"><span>{{ day_name(e.date)[:3] }} {{ short_date(e.date).split(" ")[0] }} · {{ e.start }}</span><span class="end">— {{ e.end }}</span></span>
+  <span class="l1">{{ e.duration }} min</span><span class="l1">{{ e.room }}</span><span>{{ badge(e, standing) }}</span>
+</a>
+{%- endmacro %}
+
+{% macro table(head, label, wide=False) -%}
+<div class="lm-table{% if wide %} is-wide{% endif %}" data-lm="table" style="--n:4">
+  <div class="lm-table-scroll" tabindex="0" aria-label="{{ label }}">
+    <div class="lm-table-head l2">{% for h in head %}<span>{{ h }}</span>{% endfor %}</div>
+    <div class="lm-table-body">{{ caller() }}</div>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro empty(text, hidden=False) -%}<p class="lm-empty s3 up"{% if hidden %} data-empty hidden{% endif %}>{{ text }}</p>{%- endmacro %}
+
+{% macro days(list) -%}
+<div class="lm-days l1" data-lm="days" role="group" aria-label="Day">
+  <button class="lm-day" data-day="all" aria-pressed="true">All week</button>
+  {% for d in list %}<button class="lm-day" data-day="{{ d }}" aria-pressed="false">{{ day_name(d) }} <small>{{ short_date(d) }}</small></button>{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro pagehead(title, script="") -%}
+<header class="lm-pagehead"><h1 class="t1">{{ title }}</h1>{% if script %}<span class="script">{{ script }}</span>{% endif %}</header>
+{%- endmacro %}
+
+{% macro rolling(word) -%}
+<h2 class="lm-rolling t1" data-lm="rolling" aria-label="{{ word }}"><span class="first" aria-hidden="true">{{ word }}</span><span class="last" aria-hidden="true">{{ word }}</span></h2>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{%- endmacro %}
+
+{% macro field(name, label, errors, wide=False) -%}
+<label class="lm-field{% if wide %} is-wide{% endif %}{% if errors.get(name) %} is-error{% endif %}" data-field="{{ name }}">
+  <span class="l2">{{ label }}</span>{{ caller() }}
+  <span class="b1 lm-field-msg" id="msg-{{ name }}"{% if not errors.get(name) %} hidden{% endif %}>{{ errors.get(name, "") }}</span>
+</label>
+{%- endmacro %}

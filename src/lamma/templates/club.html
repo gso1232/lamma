@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ club.name }} · Lamma{% endblock %}
+{% block anchors %}
+<div class="lm-anchors l1"><div class="lm-anchors-list"><a href="#overview">Overview</a><a href="#events">Events</a><a href="#week">This week</a></div><i class="lm-anchors-progress"></i></div>
+{% endblock %}
+{% block content %}
+<section class="lm-chead" data-lm="chead" id="overview">
+  {{ ui.photo(club.photo, club.name ~ ", wide shot of a session", class="is-quiet") }}
+  <div class="lm-ticker l1"><div class="lm-ticker-track">{% for _ in range(6) %}<span>{{ club.name }} · {{ upcoming | length }} upcoming</span>{% endfor %}</div></div>
+  <h1 class="lm-chead-name">{{ club.short }}</h1><span class="script">{{ club.kind | lower }} club</span>
+  <a class="lm-pill l1 lm-chead-cta" href="#events">See its events</a>
+</section>
+
+<section class="lm-details">
+  <h2 class="t4" data-lm="split">{{ club.tagline }}</h2>
+  <p class="headline" data-lm="fade">{{ club.blurb }}</p>
+  <div class="lm-details-info" data-lm="fade">
+    <div><b class="b1 bm up">Where we meet</b><p class="b1">{{ club.room }}</p></div>
+    <div><b class="b1 bm up">Next event</b><p class="b1">{% if upcoming %}{{ upcoming[0].title }}<br>{{ day_name(upcoming[0].date) }} {{ short_date(upcoming[0].date) }}, {{ upcoming[0].start }}{% else %}Nothing planned yet{% endif %}</p></div>
+    <div><b class="b1 bm up">Club admin</b><p class="b1">admin.{{ club.id }}@test.lamma</p></div>
+  </div>
+</section>
+
+<section style="padding:20px var(--lm-pad) 60px"><div class="lm-stats" data-lm="fade"><div class="lm-stats-head callout">{{ club.name }}</div>
+  <div class="lm-stats-cells l1"><div>Meets in<span class="lm-stats-num">{{ club.room }}</span></div><div>Upcoming events<span class="lm-stats-num">{{ upcoming | length }}</span></div><div>Seats reserved<span class="lm-stats-num">{{ reserved }}</span></div></div></div>
+</section>
+
+<section class="lm-section" id="events">
+  <p class="s2 up lm-center" style="max-width:520px;margin:0 auto">{% if upcoming %}{{ club.name }} runs these events. Pick one and save your seat.{% else %}{{ club.name }} has nothing planned yet.{% endif %}</p>
+  {{ ui.rolling("Events") }}
+  {% if categories | length > 1 %}
+  <div class="lm-filter lm-wrap" data-lm="filter" role="group" aria-label="Filter by category" data-filter="cat"><span class="lm-filter-label l1">Filter</span>
+    <button class="lm-pill l1" data-value="all" aria-pressed="true">All</button>
+    {% for cat in categories %}<button class="lm-pill l1" data-value="{{ cat }}" aria-pressed="false">{{ cat }}</button>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="lm-cards lm-wrap" data-lm="cards" style="margin-top:40px">
+    {% for e in upcoming %}{% include "_card.html" %}{% else %}<div style="grid-column:1/-1">{{ ui.empty("No upcoming events") }}</div>{% endfor %}
+  </div>
+</section>
+
+<section class="lm-section" id="week">
+  <p class="s2 up lm-center" style="max-width:520px;margin:0 auto">This week at the {{ club.name }}</p>
+  {{ ui.rolling("This week") }}
+  {{ ui.days(days) }}
+  <div class="lm-wrap" style="margin-top:40px" data-rows>
+    {% call ui.table(["", "Event", "When", "Duration", "Room", "Seats"], "This week at the " ~ club.name) %}
+      {% for e in this_week %}{{ ui.row(e, standing[e.id]) }}{% endfor %}
+      {{ ui.empty("Nothing on this day", hidden=this_week | length > 0) }}
+    {% endcall %}
+  </div>
+</section>
+{% endblock %}

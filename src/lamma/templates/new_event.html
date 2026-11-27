@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}New event · Lamma{% endblock %}
+{% block content %}
+<main class="lm-form">
+  <div class="lm-form-head"><h1 class="t4" data-lm="split">New event</h1><span class="l1">{{ club.name }} · {{ user.email }}</span></div>
+  <form method="post" id="new-form" novalidate>
+    {{ ui.csrf() }}
+    <fieldset class="lm-form-block"><legend class="l1">Choose the room</legend>
+      <div class="lm-choices" data-lm="choices" role="radiogroup" aria-label="Room">
+        {% for room in rooms[:6] %}
+        <button type="button" class="lm-choice" role="radio" aria-checked="{{ 'true' if form.get('room') == room else 'false' }}" data-room="{{ room }}"><span class="lm-ph" data-photo="{{ room }}"></span><span class="t6">{{ room }}</span></button>
+        {% endfor %}
+      </div></fieldset>
+    <div class="lm-form-block"><span class="l1">Fill in the details</span>
+      {% if errors %}<div class="lm-form-error b1" role="alert" id="new-error"><b class="l1">Not sent</b>Fix the fields marked in red.</div>{% endif %}
+      <div class="lm-fields">
+        {% call ui.field("title", "Title", errors, wide=True) %}<input name="title" placeholder="Arduino Workshop" value="{{ form.get('title', '') }}"{% if errors.get('title') %} aria-invalid="true" aria-describedby="msg-title"{% endif %}>{% endcall %}
+        {% call ui.field("date", "Date", errors) %}<input name="date" type="date" min="{{ today }}" value="{{ form.get('date', '') }}"{% if errors.get('date') %} aria-invalid="true" aria-describedby="msg-date"{% endif %}>{% endcall %}
+        {% call ui.field("category", "Category", errors) %}<select name="category">{% for cat in categories %}<option{% if form.get('category') == cat %} selected{% endif %}>{{ cat }}</option>{% endfor %}</select>{% endcall %}
+        {% call ui.field("start", "Starts", errors) %}<input name="start" type="time" value="{{ form.get('start', '') }}"{% if errors.get('start') %} aria-invalid="true" aria-describedby="msg-start"{% endif %}>{% endcall %}
+        {% call ui.field("end", "Ends", errors) %}<input name="end" type="time" value="{{ form.get('end', '') }}"{% if errors.get('end') %} aria-invalid="true" aria-describedby="msg-end"{% endif %}>{% endcall %}
+        {% call ui.field("capacity", "Seats", errors) %}<input name="capacity" inputmode="numeric" value="{{ form.get('capacity', '') }}"{% if errors.get('capacity') %} aria-invalid="true" aria-describedby="msg-capacity"{% endif %}>{% endcall %}
+        {% call ui.field("room", "Room", errors) %}<input name="room" value="{{ form.get('room', '') }}" readonly>{% endcall %}
+        {% call ui.field("description", "What happens", errors, wide=True) %}<textarea name="description">{{ form.get('description', '') }}</textarea>{% endcall %}
+      </div></div>
+    <div class="lm-legal"><h3 class="l1 lm-center" style="margin-bottom:12px">Sent to Student Affairs</h3>
+      <p class="b1">Your event is saved as Pending. Students cannot see it until a Student Affairs officer approves it. If the room is already booked at that time, the officer sees a warning.</p></div>
+    <div class="lm-send"><button class="lm-pill lm-pill--dark lm-pill--big l1" type="submit">Send for approval</button></div>
+  </form>
+</main>
+{% endblock %}

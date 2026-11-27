@@ -1,0 +1,59 @@
+{# The inside of the event drawer (S10 to S14): one action, from where the student stands.
+   Needs: e (the event) and standing (None unless a student is logged in).
+   The button only shows what the server decided; seats and positions are never worked out in the page. #}
+{% import "_ui.html" as ui with context %}
+{% macro seat_form(action, label, big=True) -%}
+<form method="post" action="{{ url_for('pages.' ~ action, event_id=e.id) }}" data-seat-form style="display:contents">
+  {{ ui.csrf() }}<button class="lm-pill{% if big %} lm-pill--dark lm-pill--big{% endif %} l1" type="submit">{{ label }}</button>
+</form>
+{%- endmacro %}
+
+<button class="lm-drawer-close lm-circle" aria-label="Close">✕</button>
+<h2 class="lm-drawer-title" id="drawer-title">{{ e.title }}</h2>
+<div class="lm-drawer-meta l1">
+  <a href="{{ url_for('pages.club', club_id=e.club_id) }}" style="text-decoration:underline">{{ e.club_name }}</a>
+  <span>{{ day_name(e.date) }} {{ short_date(e.date) }}</span><span>{{ e.start }}–{{ e.end }}</span><span>{{ e.room }}</span><span>{{ e.category }}</span>
+</div>
+
+<div class="lm-drawer-act" aria-live="polite">
+  {% if e.past %}
+    <p class="c2 note">This event has ended.</p>
+  {% elif not user %}
+    <a class="lm-pill lm-pill--dark lm-pill--big l1" href="{{ url_for('pages.login', next=url_for('pages.events_page', e=e.id)) }}">Log in to reserve</a>
+    <p class="c2 note">{{ seat_label(e) }}.</p>
+  {% elif user.role != "student" %}
+    <p class="c2 note">{{ seat_label(e) }}. Only students reserve seats.</p>
+  {% elif standing.state == "going" %}
+    <span class="lm-toast l1">✓ You have a seat</span>
+    <p class="c2 note">It is in My events. Can't come? Cancel so the next person gets it.</p>
+    {{ seat_form("cancel", "Cancel my seat", big=False) }}
+  {% elif standing.state == "waiting" %}
+    <span class="lm-drawer-pos">#{{ standing.position }}</span><span class="l1">on the waiting list</span>
+    <p class="c2 note">You move up by yourself when a seat frees. If you get one, it shows here and in My events.</p>
+    {{ seat_form("cancel", "Leave the waiting list", big=False) }}
+  {% elif e.left == 0 %}
+    {{ seat_form("reserve", "Join the waiting list") }}
+    <p class="c2 note">This event is full.
+      {% if e.waiting == 0 %}Nobody is waiting yet.{% elif e.waiting == 1 %}1 person is waiting.{% else %}{{ e.waiting }} people are waiting.{% endif %}
+      If someone cancels, the first person in line gets the seat automatically.</p>
+  {% elif e.left == 1 %}
+    {{ seat_form("reserve", "Reserve the last seat") }}
+    <p class="c2 note">Only 1 seat left.</p>
+  {% else %}
+    {{ seat_form("reserve", "Reserve a seat") }}
+    <p class="c2 note">{{ e.left }} seats left. One seat per student.</p>
+  {% endif %}
+
+  {% if demo and user and user.role == "student" and not e.past and e.taken %}
+  <form method="post" action="{{ url_for('pages.demo_cancel', event_id=e.id) }}" data-seat-form class="l2" style="margin-top:6px;opacity:.6">
+    {{ ui.csrf() }}Demo · <button class="l2" type="submit" style="text-decoration:underline">another student cancels a seat</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="lm-drawer-body">
+  <div class="lm-dial">{{ time_dial(e.duration) }}<span class="l1">{{ e.duration }}'<br>Minutes</span></div>
+  {{ ui.photo(e.photo, e.title, class="lm-drawer-media") }}
+  <div class="lm-dial">{{ seats_dial(e.taken, e.capacity) }}<span class="l1">{{ e.taken }}/{{ e.capacity }}<br>Seats taken</span></div>
+</div>
+<p class="c1 lm-drawer-desc">{{ e.description }}</p>
