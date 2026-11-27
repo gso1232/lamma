@@ -1,0 +1,67 @@
+/* Lamma kit · tokens. Phive's grid, colours and type scale (ref/phive/SPEC.md §1), on free fonts.
+   Font choice is still open (decision 3): html[data-font="oswald"] switches the title face. */
+
+@font-face { font-family: "Archivo"; src: url("../fonts/Archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("../fonts/Oswald-var.woff2") format("woff2"); font-weight: 200 700; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("../fonts/InterTight-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Permanent Marker"; src: url("../fonts/PermanentMarker.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  /* colour (Phive's body variables) */
+  --lm-black: #000; --lm-white: #fff; --lm-red: #ff004d;
+  --lm-dark: #161003; --lm-mid: #211e16; --lm-brown: #3c3627;
+  --lm-accent: #ffe000; --lm-accent-warm: #ffd904; --lm-accent-soft: #f6c548; --lm-accent-light: #fff4a6; --lm-paper: #f3efd7;
+  --lm-club-1: #ffe000; --lm-club-2: #f7bbce; --lm-club-3: #d9f7bb; --lm-club-4: #b76eff; --lm-club-5: #f3efd7; --lm-club-6: #ff004d;
+
+  /* grid: 16 columns */
+  --lm-pad: clamp(8px, 3.242px + 1.22vw, 24px);
+  --lm-gut: clamp(2px, -.964px + .76vw, 12px);
+  --lm-col: calc((100vw - 2 * var(--lm-pad)) / 16);
+
+  /* motion */
+  --lm-ease: cubic-bezier(.77, 0, .175, 1);
+  --lm-ease-out: cubic-bezier(.19, 1, .22, 1);
+
+  /* type: Phive's axes mapped onto the stand-in faces */
+  --lm-f-title: "Archivo", "Arial Narrow", sans-serif; --lm-wd-title: 62; --lm-wd-label: 78;
+  --lm-f-body: "Inter Tight", system-ui, sans-serif; --lm-b-light: 300; --lm-b-reg: 340; --lm-b-med: 480;
+  --lm-f-script: "Permanent Marker", cursive; --lm-script-scale: .78;
+
+  /* sizes used more than once */
+  --lm-t1: clamp(114px, 46.725px + 17.25vw, 340px);
+  --lm-t4: clamp(68px, 46.55px + 5.5vw, 140px);
+}
+html[data-font="oswald"] { --lm-f-title: "Oswald", "Arial Narrow", sans-serif; --lm-wd-title: 100; --lm-wd-label: 100; }
+
+/* type scale: one class per Phive class, same clamp() */
+.t1, .t2, .t3, .t4, .t5, .t6, .headline, .callout, .l1, .l2 { font-family: var(--lm-f-title); text-transform: uppercase; }
+.t1 { font-size: var(--lm-t1); --w: 400; line-height: 1; letter-spacing: -.02em; }
+.t2 { font-size: clamp(120px, 66.414px + 13.74vw, 300px); --w: 350; line-height: .87; letter-spacing: -.02em; }
+.t3 { font-size: clamp(80px, 47.24px + 8.4vw, 190px); --w: 500; line-height: 1; letter-spacing: -.02em; }
+.t4 { font-size: var(--lm-t4); --w: 350; line-height: 1; letter-spacing: -.02em; }
+.t5 { font-size: clamp(34px, 29.242px + 1.22vw, 50px); --w: 400; line-height: 1; }
+.t6 { font-size: clamp(20px, 17.036px + .76vw, 30px); --w: 400; line-height: 1; }
+.headline { font-size: clamp(36px, 28.863px + 1.83vw, 60px); --w: 350; line-height: 1; letter-spacing: -.01em; }
+.callout { font-size: clamp(18px, 17.415px + .15vw, 20px); --w: 350; line-height: 1; letter-spacing: -.01em; }
+.t1, .t2, .t3, .t4, .t5, .t6, .headline, .callout { font-variation-settings: "wdth" var(--lm-wd-title), "wght" var(--w); font-weight: var(--w); }
+.l1 { font-size: clamp(10px, 9.415px + .15vw, 12px); line-height: 1.1; letter-spacing: .06em; }
+.l2 { font-size: clamp(8px, 7.415px + .15vw, 10px); line-height: .8; letter-spacing: .06em; }
+.l1, .l2 { font-variation-settings: "wdth" var(--lm-wd-label), "wght" 610; font-weight: 610; }
+html[data-font="oswald"] .l1, html[data-font="oswald"] .l2 { font-weight: 500; }
+
+.s1, .s2, .s3, .s4, .b1, .b2, .c1, .c2, .f1 { font-family: var(--lm-f-body); }
+.s1 { font-size: clamp(30px, 25.242px + 1.22vw, 46px); line-height: 1; letter-spacing: -.02em; }
+.s2 { font-size: clamp(16px, 14.206px + .46vw, 22px); line-height: 1.2; letter-spacing: .01em; }
+.s3 { font-size: clamp(14px, 13.415px + .15vw, 16px); line-height: 1.2; letter-spacing: .01em; }
+.s4 { font-size: clamp(10px, 8.791px + .31vw, 14px); line-height: 1.2; letter-spacing: .01em; }
+.b1 { font-size: clamp(12px, 11.415px + .15vw, 14px); line-height: 1.2; }
+.b2 { font-size: clamp(14px, 13.415px + .15vw, 16px); line-height: 1.4; }
+.c1 { font-size: clamp(18px, 16.791px + .31vw, 22px); line-height: 1.2; }
+.c2 { font-size: clamp(14px, 13.415px + .15vw, 16px); line-height: 1.2; }
+.f1 { font-size: clamp(8px, 7.415px + .15vw, 10px); line-height: 1.2; }
+.s1, .s2, .b1, .b2, .c1, .c2, .f1 { font-weight: var(--lm-b-light); }
+.s3, .s4 { font-weight: var(--lm-b-reg); }
+.bm { font-weight: var(--lm-b-med); }
+.up { text-transform: uppercase; }
+.script { font-family: var(--lm-f-script); color: var(--lm-white); text-transform: none; line-height: .8; font-weight: 400;
+  display: inline-block; white-space: nowrap; transform: rotate(-6deg); font-size: calc(var(--s, 72px) * var(--lm-script-scale)); }

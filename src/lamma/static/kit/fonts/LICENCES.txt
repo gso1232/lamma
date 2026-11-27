@@ -1,0 +1,8 @@
+Free stand-in fonts for the Lamma look preview (Latin subset, from Google Fonts):
+- Archivo (variable, wdth 62-125, wght 100-900) - SIL Open Font License 1.1
+- Oswald (variable, wght 200-700) - SIL Open Font License 1.1
+- Inter Tight (variable, wght 100-900) - SIL Open Font License 1.1
+- Permanent Marker - Apache License 2.0
+Phive's own fonts (PP Formula, Acid Grotesk, PureHeart) are NOT in this folder. The preview's
+"study" font option loads them from the local Phive study copy (/fonts/...) for comparison only;
+they are never shipped.
