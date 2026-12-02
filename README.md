@@ -105,18 +105,20 @@ docs/ui/                    one page per screen
 | S10 Reserve a seat · S11 Seats left · S12 Waiting list · S13 Cancel · **S14 Automatic promotion** | done |
 | S16 My events | done |
 | S8 Room clash warning · S9 Event status for the admin · S15 Who is coming · S17 Promotion notice | done |
-| S4 Edit club profile | not started |
-| S18 QR check-in · S19 Reminder · S20 Membership requests · S21 Monthly report | not started (stretch) |
+| S4 Edit club profile (Zeyad) · S18 Check-in at the door (Hamza) · S19 Reminder (Ahmed) · S20 Membership requests (Sami) | done |
+| S21 Monthly report | not started (stretch) |
 
 ## Team
 
-| Member | Role in Sprints 0–2 |
-|---|---|
-| Mohamed Samy | Product Owner, developer |
-| Hamza Khaled | Scrum Master, developer |
-| Sami Mohamed | Developer |
-| Ahmed Abdelhaleem | Developer |
-| Zeyad Ali | Developer |
+| Member | Role in Sprints 0–2 | Role from Sprint 3 |
+|---|---|---|
+| Mohamed Samy | Product Owner, developer | Developer |
+| Hamza Khaled | Scrum Master, developer | Developer |
+| Sami Mohamed | Developer | Scrum Master, developer |
+| Ahmed Abdelhaleem | Developer | Product Owner, developer |
+| Zeyad Ali | Developer | Developer |
+
+The Product Owner and Scrum Master roles rotate at Sprint 3, as the course brief asks.
 
 ## Credits
 

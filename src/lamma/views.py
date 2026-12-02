@@ -18,8 +18,8 @@ DEMO_ACCOUNTS = [
     ("admin.robotics@test.lamma", "Club admin"),
     ("officer@test.lamma", "Student Affairs"),
 ]
-TEAM = [("Mohamed Samy", "Product Owner"), ("Hamza Khaled", "Scrum Master"), ("Sami Mohamed", "Developer"),
-        ("Ahmed Abdelhaleem", "Developer"), ("Zeyad Ali", "Developer")]
+TEAM = [("Mohamed Samy", "Developer"), ("Hamza Khaled", "Developer"), ("Sami Mohamed", "Scrum Master"),
+        ("Ahmed Abdelhaleem", "Product Owner"), ("Zeyad Ali", "Developer")]
 
 
 def take_notices():
