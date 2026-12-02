@@ -2,10 +2,11 @@
 
 import os
 import re
+from datetime import date, timedelta
 
 from behave import given, then, when
 
-from lamma import clubs, create_app, events, seats
+from lamma import clubs, create_app, events, reminders, seats
 
 # ---------- helpers ----------
 
@@ -270,3 +271,38 @@ def check_robotics_description(context, description):
 @then('the admin is told "{message}"')
 def check_profile_error(context, message):
     assert context.error == message
+
+
+@given("the event is in {days:d} days")
+def set_reminder_day(context, days):
+    event = context.db.execute(
+        "SELECT date FROM events WHERE id = ?", (context.event,)
+    ).fetchone()
+    reminder_day = date.fromisoformat(event["date"]) - timedelta(days=days)
+    context.reminder_today = reminder_day.isoformat()
+
+
+@given("the event is tomorrow")
+def set_tomorrow(context):
+    set_reminder_day(context, 1)
+
+
+@when('"{name}" opens Lamma')
+def open_lamma(context, name):
+    context.last_reminders_sent = reminders.send(
+        context.db, student(context, name), context.reminder_today
+    )
+
+
+@then('"{name}" has {expected:d} reminders')
+def count_reminders(context, name, expected):
+    result = context.db.execute(
+        "SELECT count(*) FROM notices WHERE user_id = ? AND text LIKE 'Reminder:%'",
+        (student(context, name),),
+    ).fetchone()
+    assert result[0] == expected
+
+
+@then("the visit queues {expected:d} new reminders")
+def count_new_reminders(context, expected):
+    assert context.last_reminders_sent == expected
