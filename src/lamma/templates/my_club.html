@@ -16,7 +16,12 @@
       {% if e.status == "pending" %}<span class="lm-badge l2">Pending</span>
       {% elif e.status == "rejected" %}<span><span class="lm-badge lm-badge--full l2">Rejected</span><span class="lm-warn l2">Reason: {{ e.reason }}</span></span>
       {% elif e.past %}<span class="lm-badge l2">Ended</span>
-      {% else %}<span class="lm-badge lm-badge--going l2">Approved</span>{% endif %}
+      {% else %}
+        <span>
+          <span class="lm-badge lm-badge--going l2">Approved</span>
+          <a class="lm-pill l1" href="{{ url_for('pages.club_checkin', event_id=e.id) }}">Check-in</a>
+        </span>
+      {% endif %}
     </div>
     {% else %}{{ ui.empty("No events yet") }}{% endfor %}
   {% endcall %}

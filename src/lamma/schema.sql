@@ -55,6 +55,7 @@ CREATE TABLE places (
     user_id  INTEGER NOT NULL REFERENCES users (id),
     kind     TEXT NOT NULL CHECK (kind IN ('seat', 'waiting')),
     reminded INTEGER NOT NULL DEFAULT 0,
+    attended INTEGER NOT NULL DEFAULT 0,
     UNIQUE (event_id, user_id)
 );
 
