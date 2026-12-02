@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from behave import given, then, when
 
-from lamma import clubs, create_app, events, members, reminders, seats
+from lamma import checkin, clubs, create_app, events, members, reminders, seats
 
 # ---------- helpers ----------
 
@@ -330,3 +330,45 @@ def admin_accepts_membership(context, name):
 @then('"{name}" is a member of the Robotics club')
 def student_is_a_member(context, name):
     assert members.status(context.db, "robotics", student(context, name)) == "member"
+
+
+_TEST_TICKET_KEY = "behave check-in ticket signing key"
+
+
+def _submit_check_in(context, name):
+    db = context.db
+    event_id = context.event
+    user_id = student(context, name)
+    place_id = db.execute(
+        "SELECT id FROM places WHERE event_id = ? AND user_id = ?", (event_id, user_id)
+    ).fetchone()[0]
+    return checkin.check_in(db, event_id, checkin.ticket_code(_TEST_TICKET_KEY, place_id), _TEST_TICKET_KEY)
+
+
+@given('the admin checked in the ticket of "{name}"')
+def given_admin_checked_in(context, name):
+    _submit_check_in(context, name)
+
+
+@when('the admin checks in the ticket of "{name}"')
+def when_admin_checks_in(context, name):
+    context.checkin_error = None
+    try:
+        _submit_check_in(context, name)
+    except checkin.CheckInError as error:
+        context.checkin_error = str(error)
+
+
+@then('"{name}" is marked as attended')
+def then_student_attended(context, name):
+    assert context.checkin_error is None, context.checkin_error
+    attended = context.db.execute(
+        "SELECT attended FROM places WHERE event_id = ? AND user_id = ?",
+        (context.event, student(context, name)),
+    ).fetchone()[0]
+    assert attended == 1
+
+
+@then('the check-in is refused with "{message}"')
+def then_checkin_refused(context, message):
+    assert context.checkin_error == message

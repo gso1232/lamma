@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+
+{% block content %}
+  {{ ui.pagehead("Check-in", event.title | lower) }}
+  <main class="lm-form">
+    <form method="post">
+      {{ ui.csrf() }}
+      <div class="lm-form-block">
+        <span class="l1">Ticket</span>
+        <div class="lm-fields">
+          {% call ui.field("code", "Ticket code", {}) %}
+            <input id="code" name="code" type="text" autocomplete="off"
+                   autocapitalize="characters" spellcheck="false" required>
+          {% endcall %}
+        </div>
+      </div>
+      <div class="lm-send">
+        <button class="lm-pill lm-pill--dark lm-pill--big l1" type="submit">Check in</button>
+      </div>
+    </form>
+
+    <section aria-labelledby="checkin-attendees">
+      <h2 id="checkin-attendees">Attended</h2>
+      {% if attendees %}
+        <ul>
+          {% for name in attendees %}
+            <li>{{ name }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No students have checked in yet.</p>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}

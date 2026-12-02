@@ -5,7 +5,7 @@ The rules themselves live in seats.py and events.py; nothing here decides who ge
 
 from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 
-from . import auth, events, members, reminders, seats, ui
+from . import auth, checkin, events, members, reminders, seats, ui
 from . import clubs as club_rules
 from .db import get_db, today
 from .seed import CATEGORIES, ROOMS, TEST_PASSWORD
@@ -152,8 +152,10 @@ def events_page():
         opened = events.get(get_db(), int(request.args["e"]), today())
         if opened is not None and not visible(opened):
             opened = None
+    standing = my_standing(opened) if opened else None
     return render_template("events.html", upcoming=upcoming, clubs=all_clubs(), opened=opened,
-                           standing=my_standing(opened) if opened else None)
+                           standing=standing,
+                           ticket_code=_panel_ticket(get_db(), opened["id"], standing) if opened else None)
 
 
 @pages.route("/events/<int:event_id>/panel")
@@ -162,7 +164,9 @@ def event_panel(event_id):
     event = get_event(event_id)
     if not visible(event):
         abort(404)
-    return render_template("_panel.html", e=event, standing=my_standing(event))
+    standing = my_standing(event)
+    return render_template("_panel.html", e=event, standing=standing,
+                           ticket_code=_panel_ticket(get_db(), event_id, standing))
 
 
 def seat_action(event_id, action):
@@ -175,9 +179,11 @@ def seat_action(event_id, action):
         message, ok = str(error), False
     event = get_event(event_id)
     if request.headers.get("X-Requested-With") == "fetch":
+        standing = my_standing(event)
         return jsonify(
             ok=ok, messages=[message] + take_notices(),
-            panel=render_template("_panel.html", e=event, standing=my_standing(event)),
+            panel=render_template("_panel.html", e=event, standing=standing,
+                                  ticket_code=_panel_ticket(db, event_id, standing)),
             card=render_template("_card.html", e=event),
         )
     flash(message)
@@ -292,6 +298,38 @@ def my_club():
                            who={e["id"]: events.attendees(db, e["id"]) for e in open_events}, open_events=open_events,
                            membership_requests=members.requests(get_db(), g.user["club_id"]),
                            club_members=members.members(get_db(), g.user["club_id"]))
+
+
+@pages.route("/my-club/check-in/<int:event_id>", methods=["GET", "POST"])
+@auth.role_required("admin")
+def club_checkin(event_id):
+    event = get_event(event_id)
+    if event is None:
+        abort(404)
+    if event["club_id"] != g.user["club_id"]:
+        abort(403)
+    if event["status"] != "approved":
+        abort(404)
+
+    db = get_db()
+    if request.method == "POST":
+        try:
+            student = checkin.check_in(
+                db, event_id, request.form.get("code", ""), current_app.config["SECRET_KEY"]
+            )
+        except checkin.CheckInError as error:
+            flash(str(error))
+        else:
+            flash(f"{student} checked in.")
+        return redirect(url_for("pages.club_checkin", event_id=event_id))
+
+    return render_template("checkin.html", event=event, attendees=checkin.attendees(db, event_id))
+
+
+def _panel_ticket(db, event_id, standing):
+    if g.user and g.user["role"] == "student" and standing and standing["state"] == "going":
+        return checkin.student_ticket(db, event_id, g.user["id"], current_app.config["SECRET_KEY"])
+    return None
 
 
 # ---------------------------------------------------------------- Student Affairs (S6, S7, S8)

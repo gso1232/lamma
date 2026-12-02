@@ -1,8 +1,10 @@
 """The pages, driven like a browser would, on the seeded test week (S1 to S16 end to end)."""
 
+import re
 from datetime import date, timedelta
 
 import pytest
+from flask import url_for
 
 from lamma import create_app
 from lamma.db import get_db
@@ -311,3 +313,45 @@ def test_an_admin_cannot_accept_a_request_for_another_club(client):
 
     login(client, SARA)
     assert b"Request sent" in client.get("/clubs/robotics").data
+
+
+def _arduino_ticket(client):
+    login(client, SARA)
+    with client.application.test_request_context():
+        panel_url = url_for("pages.event_panel", event_id=ARDUINO)
+    page = client.get(panel_url)
+    assert page.status_code == 200
+    code = re.search(
+        r"<span\b[^>]*\sdata-ticket-code(?=[\s=>])[^>]*>\s*([0-9A-F]{8})\s*</span>",
+        page.get_data(as_text=True),
+    )
+    assert code is not None
+    return code.group(1)
+
+
+def test_student_ticket_can_be_checked_in(client):
+    code = _arduino_ticket(client)
+    login(client, ADMIN)
+    checkin_url = f"/my-club/check-in/{ARDUINO}"
+    assert checkin_url in client.get("/my-club").get_data(as_text=True)
+
+    checked_in = client.post(checkin_url, data={"code": code}, follow_redirects=True)
+    assert checked_in.status_code == 200
+    assert "Attended" in checked_in.get_data(as_text=True)
+    assert "<li>Sara</li>" in checked_in.get_data(as_text=True)
+
+    repeated = client.post(checkin_url, data={"code": code}, follow_redirects=True)
+    assert "Already checked in" in repeated.get_data(as_text=True)
+    assert repeated.get_data(as_text=True).count("<li>Sara</li>") == 1
+
+
+def test_check_in_is_limited_to_the_events_own_club(client):
+    code = _arduino_ticket(client)
+    login(client, DEBATE_ADMIN)
+    checkin_url = f"/my-club/check-in/{ARDUINO}"
+    assert client.get(checkin_url).status_code == 403
+    denied = client.post(checkin_url, data={"code": code})
+    assert denied.status_code == 403
+
+    login(client, ADMIN)
+    assert "<li>Sara</li>" not in client.get(checkin_url).get_data(as_text=True)
