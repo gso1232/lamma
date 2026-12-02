@@ -5,7 +5,7 @@ The rules themselves live in seats.py and events.py; nothing here decides who ge
 
 from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 
-from . import auth, events, seats, ui
+from . import auth, events, reminders, seats, ui
 from . import clubs as club_rules
 from .db import get_db, today
 from .seed import CATEGORIES, ROOMS, TEST_PASSWORD
@@ -27,6 +27,8 @@ def take_notices():
     if g.user is None:
         return []
     db = get_db()
+    if g.user["role"] == "student":
+        reminders.send(db, g.user["id"], today())
     rows = db.execute("SELECT id, text FROM notices WHERE user_id = ? ORDER BY id", (g.user["id"],)).fetchall()
     db.execute("DELETE FROM notices WHERE user_id = ?", (g.user["id"],))
     return [row["text"] for row in rows]

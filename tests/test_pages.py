@@ -1,8 +1,11 @@
 """The pages, driven like a browser would, on the seeded test week (S1 to S16 end to end)."""
 
+from datetime import date, timedelta
+
 import pytest
 
 from lamma import create_app
+from lamma.db import get_db
 
 PASSWORD = "lamma123"
 SARA, OMAR = "sara.student@test.lamma", "omar.student@test.lamma"
@@ -243,3 +246,30 @@ def test_an_empty_club_profile_is_refused(client):
 
     assert b"A description is required" in response.data
     assert b"Bad change" not in client.get("/clubs/robotics").data
+
+
+def test_a_student_sees_tomorrows_reminder_once(client, monkeypatch):
+    with client.application.app_context():
+        arduino = get_db().execute(
+            "SELECT title, date, start, room FROM events WHERE id = ?",
+            (ARDUINO,),
+        ).fetchone()
+    assert arduino is not None
+
+    # Login may follow a redirect onto a page that takes notices.
+    monkeypatch.setitem(client.application.config, "TODAY", arduino["date"])
+    login(client, SARA)
+    reminder_day = date.fromisoformat(arduino["date"]) - timedelta(days=1)
+    monkeypatch.setitem(client.application.config, "TODAY", reminder_day.isoformat())
+
+    expected = (
+        f"Reminder: {arduino['title']} is tomorrow at "
+        f"{arduino['start']} in {arduino['room']}."
+    )
+    first_page = client.get("/")
+    assert first_page.status_code == 200
+    assert expected in first_page.get_data(as_text=True)
+
+    second_page = client.get("/")
+    assert second_page.status_code == 200
+    assert expected not in second_page.get_data(as_text=True)
