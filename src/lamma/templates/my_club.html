@@ -4,7 +4,7 @@
 {% block content %}
 {{ ui.pagehead("My club", club.short | lower) }}
 <section style="padding:40px var(--lm-pad) 60px;border-top:1px solid rgb(246 197 72 / .25)">
-  <p class="lm-center" style="margin-bottom:36px"><a class="lm-pill lm-pill--fill l1" href="{{ url_for('pages.new_event') }}">New event</a></p>
+  <p class="lm-center" style="margin-bottom:36px"><a class="lm-pill lm-pill--fill l1" href="{{ url_for('pages.new_event') }}">New event</a> <a class="lm-pill l1" href="{{ url_for('pages.club_profile') }}">Edit club profile</a></p>
   {% call ui.table(["", "Event", "When", "Room", "Seats", "Status"], club.name ~ " events", wide=True) %}
     {% for e in rows %}
     <div class="lm-row">

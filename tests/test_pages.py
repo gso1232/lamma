@@ -217,3 +217,29 @@ def test_an_unknown_page_is_a_404(client):
     response = client.get("/nope")
     assert response.status_code == 404
     assert "This page does not exist." in text(response)
+
+
+def test_club_profile_changes_appear_on_the_public_club_page(client):
+    login(client, ADMIN)
+
+    assert client.get("/my-club/profile").status_code == 200
+    response = client.post(
+        "/my-club/profile",
+        data={"tagline": "We build robots", "blurb": "We race robots.", "club_id": "debate"},
+        follow_redirects=True,
+    )
+
+    assert b"Club profile saved." in response.data
+    public_page = client.get("/clubs/robotics")
+    assert public_page.status_code == 200
+    assert b"We build robots" in public_page.data
+    assert b"We race robots." in public_page.data
+
+
+def test_an_empty_club_profile_is_refused(client):
+    login(client, ADMIN)
+
+    response = client.post("/my-club/profile", data={"tagline": "Bad change", "blurb": " "})
+
+    assert b"A description is required" in response.data
+    assert b"Bad change" not in client.get("/clubs/robotics").data

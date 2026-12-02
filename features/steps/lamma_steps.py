@@ -5,7 +5,7 @@ import re
 
 from behave import given, then, when
 
-from lamma import create_app, events, seats
+from lamma import clubs, create_app, events, seats
 
 # ---------- helpers ----------
 
@@ -238,3 +238,35 @@ def step_page_says(context, text):
 @then("nobody is logged in")
 def step_nobody(context):
     assert "Not logged in" in context.page
+
+
+@when('the Robotics admin sets the club description to "{description}"')
+def set_robotics_description(context, description):
+    update_robotics_description(context, description)
+
+
+@when('the Robotics admin sets the club description to ""')
+def clear_robotics_description(context):
+    update_robotics_description(context, "")
+
+
+def update_robotics_description(context, description):
+    db = context.db
+    club = db.execute("SELECT tagline FROM clubs WHERE id = 'robotics'").fetchone()
+    context.error = None
+    try:
+        clubs.update_profile(db, "robotics", "robotics", club["tagline"], description)
+    except clubs.ProfileError as error:
+        context.error = str(error)
+
+
+@then('the Robotics club description is "{description}"')
+def check_robotics_description(context, description):
+    assert context.error is None, context.error
+    club = context.db.execute("SELECT blurb FROM clubs WHERE id = 'robotics'").fetchone()
+    assert club["blurb"] == description
+
+
+@then('the admin is told "{message}"')
+def check_profile_error(context, message):
+    assert context.error == message
