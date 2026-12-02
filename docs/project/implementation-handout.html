@@ -82,31 +82,57 @@ small { color: #555; }
 
 <h2>5 · The key rule, as code (<code>src/lamma/seats.py</code>)</h2>
 <div class="cols">
-<pre>def reserve(db, event_id, user_id, today):
-    with transaction(db):            # BEGIN IMMEDIATE
-        event = _open_event(db, event_id, today)
-        if standing(db, event_id, user_id)["state"] != "none":
-            raise SeatError("You already have a place...")
-        full = seats_taken(db, event_id) &gt;= event["capacity"]
-        kind = "waiting" if full else "seat"
-        db.execute("INSERT INTO places (event_id, user_id, kind)"
-                   " VALUES (?, ?, ?)", (event_id, user_id, kind))
-        return standing(db, event_id, user_id)</pre>
-<pre>def cancel(db, event_id, user_id, today):
+<pre style="line-height:1.18;font-size:8px">def reserve(db, event_id, user_id, today):
+    """Give the student a seat, or a place on the
+    waiting list when the event is full."""
     with transaction(db):
-        ...delete the student's row from places...
+        event = _open_event(
+            db, event_id, today,
+            "This event is not open for reservations.")
+        if (standing(db, event_id, user_id)["state"]
+                != "none"):
+            raise SeatError(
+                "You already have a place on this event.")
+        kind = ("seat"
+                if seats_taken(db, event_id)
+                &lt; event["capacity"]
+                else "waiting")
+        db.execute(
+            "INSERT INTO places (event_id, user_id, kind)"
+            " VALUES (?, ?, ?)",
+            (event_id, user_id, kind))
+        return standing(db, event_id, user_id)</pre>
+<pre style="line-height:1.18;font-size:8px">def cancel(db, event_id, user_id, today):
+    with transaction(db):
+        event = _open_event(db, event_id, today,
+                            "This event can no longer be changed.")
+        place = db.execute(
+            "SELECT id, kind FROM places"
+            " WHERE event_id = ? AND user_id = ?",
+            (event_id, user_id)).fetchone()
+        if place is None:
+            raise SeatError("You had no place on this event.")
+        db.execute("DELETE FROM places WHERE id = ?",
+                   (place["id"],))
         if place["kind"] == "waiting":
-            return None      # people behind move up by themselves
+            return None  # everyone behind moves up by one,
+                         # because positions are counted
         first = db.execute("SELECT id, user_id FROM places"
             " WHERE event_id = ? AND kind = 'waiting'"
             " ORDER BY id LIMIT 1", (event_id,)).fetchone()
         if first is None:
-            return None      # nobody waiting: the seat is free
-        db.execute("UPDATE places SET kind='seat' WHERE id=?", ...)
-        ...add a notice for the promoted student...
+            return None
+        db.execute(
+            "UPDATE places SET kind = 'seat' WHERE id = ?",
+            (first["id"],))
+        db.execute(
+            "INSERT INTO notices (user_id, text)"
+            " VALUES (?, ?)",
+            (first["user_id"], f"A seat freed up: you now"
+             f" have a seat at {event['title']}."))
         return first["user_id"]</pre>
 </div>
-<p><small>(shortened for print; the full file is 100 lines)</small></p>
+<p><small>The real code of <code>seats.py</code>; line breaks changed to fit; <code>cancel()</code>'s docstring left out. <code>transaction()</code> = <code>BEGIN IMMEDIATE</code>.</small></p>
 </div>
 
 <h1 style="font-size:16px">Lamma · decisions, tests and how to run it</h1>

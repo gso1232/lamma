@@ -49,9 +49,9 @@ The test week always starts today: in demo mode the app loads it again on the fi
 
 ```bash
 python -m ruff check .                                   # linter
-python -m pytest                                         # 65 unit and page tests
+python -m pytest                                         # 98 unit and page tests
 python -m pytest --cov=lamma --cov-report=term-missing   # with coverage (94%)
-python -m behave                                         # 21 Gherkin scenarios, 91 steps
+python -m behave                                         # 33 Gherkin scenarios, 146 steps
 ```
 
 GitHub Actions runs all four on every pull request (`.github/workflows/ci.yml`).
@@ -77,7 +77,7 @@ It was written test-first: `tests/test_seats.py` (15 tests, including two thread
 run.py                      start the app on this computer
 src/lamma/
   __init__.py               create_app(): settings, first-start test data
-  db.py  schema.sql         the SQLite connection, transactions, the five tables
+  db.py  schema.sql         the SQLite connection, transactions, the seven tables
   seats.py                  THE KEY RULE: reserve, cancel, automatic promotion     (S10, S12, S13, S14)
   events.py                 create / approve / reject, room clash, page queries    (S3, S5-S9, S15, S16)
   auth.py                   log in, roles, the form token                          (S1)
