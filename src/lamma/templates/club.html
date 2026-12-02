@@ -20,6 +20,16 @@
     <div><b class="b1 bm up">Next event</b><p class="b1">{% if upcoming %}{{ upcoming[0].title }}<br>{{ day_name(upcoming[0].date) }} {{ short_date(upcoming[0].date) }}, {{ upcoming[0].start }}{% else %}Nothing planned yet{% endif %}</p></div>
     <div><b class="b1 bm up">Club admin</b><p class="b1">admin.{{ club.id }}@test.lamma</p></div>
   </div>
+{% if membership_status == 'none' %}
+  <form method="post" action="{{ url_for('pages.join_club', club_id=membership_club_id) }}">
+    {{ ui.csrf() }}
+    <button type="submit" class="lm-pill l1">Ask to join</button>
+  </form>
+{% elif membership_status == 'requested' %}
+  <span class="lm-badge l2">Request sent</span>
+{% elif membership_status == 'member' %}
+  <span class="lm-badge l2">You are a member</span>
+{% endif %}
 </section>
 
 <section style="padding:20px var(--lm-pad) 60px"><div class="lm-stats" data-lm="fade"><div class="lm-stats-head callout">{{ club.name }}</div>

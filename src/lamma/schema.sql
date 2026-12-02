@@ -4,6 +4,7 @@ DROP TABLE IF EXISTS meta;
 DROP TABLE IF EXISTS notices;
 DROP TABLE IF EXISTS places;
 DROP TABLE IF EXISTS events;
+DROP TABLE IF EXISTS memberships;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS clubs;
 
@@ -55,6 +56,14 @@ CREATE TABLE places (
     kind     TEXT NOT NULL CHECK (kind IN ('seat', 'waiting')),
     reminded INTEGER NOT NULL DEFAULT 0,
     UNIQUE (event_id, user_id)
+);
+
+CREATE TABLE memberships (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    club_id TEXT NOT NULL REFERENCES clubs (id),
+    user_id INTEGER NOT NULL REFERENCES users (id),
+    status TEXT NOT NULL DEFAULT 'requested' CHECK (status IN ('requested', 'member')),
+    UNIQUE (club_id, user_id)
 );
 
 -- Small facts about the database itself, e.g. the day the test week was loaded for.
