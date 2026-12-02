@@ -20,4 +20,6 @@
 ## What Lamma is not (this release)
 
 - No real student accounts, phone numbers or payments: test data only.
-- No check-in at the door, reminders, membership requests or monthly report yet (stretch stories S18 to S21).
+- No monthly activity report yet (stretch story S21).
+- Check-in at the door (S18), the reminder the day before (S19), membership requests (S20) and editing
+  the club profile (S4) were added on 2 December 2026.

@@ -3,7 +3,7 @@
 <style>
 @page { size: A4; margin: 13mm 13mm 12mm; }
 * { box-sizing: border-box; }
-body { font: 10.4px/1.42 "Segoe UI", Arial, sans-serif; color: #1b1b1b; margin: 0; }
+body { font: 10px/1.4 "Segoe UI", Arial, sans-serif; color: #1b1b1b; margin: 0; }
 h1 { font-size: 21px; margin: 0; letter-spacing: -.01em; }
 h2 { font-size: 12.5px; margin: 11px 0 4px; padding-bottom: 2px; border-bottom: 1.5px solid #1b1b1b; }
 p { margin: 3px 0; }
@@ -35,7 +35,7 @@ small { color: #555; }
 <tr><td><b>Language / framework</b></td><td>Python 3.12, Flask 3 (server-rendered pages, Jinja templates)</td></tr>
 <tr><td><b>Database</b></td><td>SQLite, one file, plain SQL (no ORM)</td></tr>
 <tr><td><b>Front end</b></td><td>Our own UI kit: CSS + one motion module (GSAP, Lenis). No framework.</td></tr>
-<tr><td><b>Tests</b></td><td>pytest (65 tests, 94% coverage), behave (21 Gherkin scenarios, 91 steps)</td></tr>
+<tr><td><b>Tests</b></td><td>pytest (98 tests, 94% coverage), behave (33 Gherkin scenarios, 146 steps)</td></tr>
 <tr><td><b>Static analysis</b></td><td>Ruff (rules E, F, I, B), clean</td></tr>
 <tr><td><b>CI / CD</b></td><td>GitHub Actions on every pull request: ruff → pytest → behave. Dockerfile (gunicorn).</td></tr>
 </table>
@@ -45,9 +45,10 @@ small { color: #555; }
 <tr><th>File</th><th>Job</th><th>Stories</th></tr>
 <tr><td><code>seats.py</code></td><td><b>The key rule</b>: reserve, cancel, automatic promotion</td><td>S10 S12 S13 S14</td></tr>
 <tr><td><code>events.py</code></td><td>Create / approve / reject, room clash, queries for the pages</td><td>S3 S5–S9 S15 S16</td></tr>
+<tr><td><code>clubs</code> · <code>checkin</code> · <code>reminders</code> · <code>members.py</code></td><td>Club profile · door check-in · reminder · membership</td><td>S4 S18 S19 S20</td></tr>
 <tr><td><code>auth.py</code></td><td>Log in, roles, role-only pages, form token (CSRF)</td><td>S1</td></tr>
-<tr><td><code>views.py</code></td><td>One function per page. <b>No rules here</b>: it calls the two files above</td><td>all</td></tr>
-<tr><td><code>db.py</code>, <code>schema.sql</code></td><td>Connection, <code>transaction()</code>, 6 tables</td><td>—</td></tr>
+<tr><td><code>views.py</code></td><td>One function per page. <b>No rules here</b>: it calls the files above</td><td>all</td></tr>
+<tr><td><code>db.py</code>, <code>schema.sql</code></td><td>Connection, <code>transaction()</code>, 7 tables</td><td>—</td></tr>
 <tr><td><code>seed.py</code></td><td>The test week (invented clubs, students, events)</td><td>—</td></tr>
 <tr><td><code>ui.py</code>, <code>templates/</code></td><td>Dates, labels, SVG dials; the pages</td><td>S2 S11</td></tr>
 </table>
@@ -61,7 +62,8 @@ small { color: #555; }
 <tr><td><code>clubs</code></td><td>id, name, kind, room, blurb, photo</td></tr>
 <tr><td><code>users</code></td><td>email, name, <b>role</b> (student / admin / officer), club_id, password_hash</td></tr>
 <tr><td><code>events</code></td><td>club_id, title, date, start, end, room, <b>capacity ≥ 1</b>, <b>status</b> (pending / approved / rejected), reason</td></tr>
-<tr><td><code>places</code></td><td>event_id, user_id, <b>kind</b> (seat / waiting) · <code>UNIQUE(event_id, user_id)</code></td></tr>
+<tr><td><code>places</code></td><td>event_id, user_id, <b>kind</b> (seat / waiting), reminded, attended · <code>UNIQUE(event_id, user_id)</code></td></tr>
+<tr><td><code>memberships</code></td><td>club_id, user_id, status (requested / member)</td></tr>
 <tr><td><code>notices</code></td><td>user_id, text (shown once: “you were promoted”)</td></tr>
 <tr><td><code>meta</code></td><td>the day the test week was loaded for</td></tr>
 </table>
@@ -70,8 +72,8 @@ small { color: #555; }
 <h2>4 · Roles</h2>
 <table>
 <tr><th>Role</th><th>Can do</th></tr>
-<tr><td>Student</td><td>Browse, reserve, join / leave the waiting list, cancel, My events</td></tr>
-<tr><td>Club admin</td><td>Create events (saved as Pending), see status + reason, see who is coming</td></tr>
+<tr><td>Student</td><td>Browse, reserve, join / leave the waiting list, cancel, My events, ticket code, reminder, ask to join a club</td></tr>
+<tr><td>Club admin</td><td>Create events (saved as Pending), see status + reason, see who is coming, edit the club profile, accept members, check students in</td></tr>
 <tr><td>Student Affairs</td><td>See pending events oldest first, clash warning, approve, reject with a reason</td></tr>
 </table>
 <p><small><code>@role_required("officer")</code> on a view sends everyone else to Log in (or 403 on a POST). A club admin cannot approve their own event.</small></p>
@@ -125,10 +127,12 @@ small { color: #555; }
 <tr><th>Where</th><th>What</th><th>Count</th></tr>
 <tr><td><code>tests/test_seats.py</code></td><td>The key rule, written before the code (TDD)</td><td>15</td></tr>
 <tr><td><code>tests/test_events.py</code></td><td>Create, approve, reject, clash, queries</td><td>23</td></tr>
-<tr><td><code>tests/test_pages.py</code></td><td>The pages, driven like a browser on the seeded week</td><td>27</td></tr>
+<tr><td><code>tests/test_pages.py</code></td><td>The pages, driven like a browser on the seeded week</td><td>34</td></tr>
+<tr><td>4 new test files</td><td>S4 S18 S19 S20</td><td>26</td></tr>
 <tr><td><code>features/waiting_list.feature</code></td><td>Seats and the waiting list (incl. a Scenario Outline)</td><td>10 scenarios</td></tr>
 <tr><td><code>features/event_approval.feature</code></td><td>Create, approve, reject, room clash</td><td>8 scenarios</td></tr>
 <tr><td><code>features/login.feature</code></td><td>Roles and wrong password</td><td>3 scenarios</td></tr>
+<tr><td>4 new features</td><td>S4 S18 S19 S20</td><td>12 scenarios</td></tr>
 </table>
 <pre>Feature: Seats and the waiting list
   Scenario: A seat frees up and the first person waiting gets it
@@ -148,8 +152,8 @@ python -m pip install -r requirements.txt
 python run.py                 # http://localhost:5000
 
 python -m ruff check .        # All checks passed!
-python -m pytest              # 65 passed
-python -m behave              # 21 scenarios passed</pre>
+python -m pytest              # 98 passed
+python -m behave              # 33 scenarios passed</pre>
 <p><small>Test accounts (password <code>lamma123</code>): <code>sara.student@test.lamma</code>, <code>admin.robotics@test.lamma</code>, <code>officer@test.lamma</code>. Test data only: no real student records.</small></p>
 
 <h2>8 · Demo route (5 minutes)</h2>
@@ -163,16 +167,15 @@ python -m behave              # 21 scenarios passed</pre>
 </div>
 
 <h2>9 · Honest notes</h2>
-<p>• In progress, one per member (section 10): S4, S18, S19, S20. Not planned for this release: S21 monthly report. • The look follows Phive Clubs (phive.pt), studied for this project; none of its code, images or fonts are used. • The UI kit and a large part of the application code were written with an AI assistant (Claude), directed and reviewed by the team; those commits carry a <code>Co-Authored-By</code> line. • Photos are illustrations from Wikimedia Commons under free licences, credited on the site.</p>
+<p>• Merged on 2 December, one per member (section 10): S4, S18, S19, S20. Not planned for this release: S21 monthly report. • The look follows Phive Clubs (phive.pt), studied for this project; none of its code, images or fonts are used. • The UI kit and a large part of the application code were written with an AI assistant (Claude), directed and reviewed by the team; those commits carry a <code>Co-Authored-By</code> line. • Photos are illustrations from Wikimedia Commons under free licences, credited on the site.</p>
 
 <h2>10 · Who explains what</h2>
 <table>
 <tr><th style="width:20%">Member</th><th style="width:44%">Part of the code</th><th>Stories · pull request</th></tr>
 <tr><td>Mohamed Samy</td><td><code>seats.py</code>, <code>tests/test_seats.py</code>, <code>waiting_list.feature</code>: the key rule; project set-up and CI</td><td>S10 S12 S13 S14 · main</td></tr>
-<tr><td>Hamza Khaled</td><td><code>checkin.py</code>: ticket codes and check-in at the door</td><td>S18 · PR #__</td></tr>
-<tr><td>Sami Mohamed</td><td><code>members.py</code>: membership requests</td><td>S20 · PR #__</td></tr>
-<tr><td>Ahmed Abdelhaleem</td><td><code>reminders.py</code>: reminder the day before</td><td>S19 · PR #__</td></tr>
-<tr><td>Zeyad Ali</td><td><code>clubs.py</code>: edit the club profile</td><td>S4 · PR #__</td></tr>
+<tr><td>Hamza Khaled</td><td><code>checkin.py</code>: ticket codes and check-in at the door</td><td>S18 · PR #4</td></tr>
+<tr><td>Sami Mohamed</td><td><code>members.py</code>: membership requests</td><td>S20 · PR #3</td></tr>
+<tr><td>Ahmed Abdelhaleem</td><td><code>reminders.py</code>: reminder the day before</td><td>S19 · PR #2</td></tr>
+<tr><td>Zeyad Ali</td><td><code>clubs.py</code>: edit the club profile</td><td>S4 · PR #1</td></tr>
 </table>
-<p><small>Rows 2 to 5 are the plan on 27 November. Before printing: write each pull-request number, and remove any part that was not merged.</small></p>
 </body></html>
