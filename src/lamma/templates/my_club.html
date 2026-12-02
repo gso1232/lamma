@@ -31,4 +31,34 @@
   </details>
   {% else %}{{ ui.empty("No approved events yet") }}{% endfor %}
 </section>
+<section style="padding:0 var(--lm-pad) 160px;max-width:900px;margin:0 auto">
+  <h2 class="callout">Membership requests</h2>
+  {% if membership_requests %}
+    <ul>
+      {% for student in membership_requests %}
+        <li>
+          <span class="lm-badge l2">{{ student.name }}</span>
+          <form method="post"
+                action="{{ url_for('pages.accept_club_member', user_id=student.user_id) }}">
+            {{ ui.csrf() }}
+            <button type="submit" class="lm-pill l1">Accept</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No pending requests.</p>
+  {% endif %}
+
+  <h2 class="callout">Members</h2>
+  {% if club_members %}
+    <ul id="club-members">
+      {% for student in club_members %}
+        <li><span class="lm-badge l2">{{ student.name }}</span></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No members yet.</p>
+  {% endif %}
+</section>
 {% endblock %}
