@@ -10,6 +10,7 @@ from lamma.db import get_db
 PASSWORD = "lamma123"
 SARA, OMAR = "sara.student@test.lamma", "omar.student@test.lamma"
 ADMIN, OFFICER = "admin.robotics@test.lamma", "officer@test.lamma"
+DEBATE_ADMIN = "admin.debate@test.lamma"
 # ids of seeded events, in the order of seed.EVENTS
 ARDUINO, RACE, NIGHTWALK, FOODBANK, DRONES, MUN = 1, 2, 4, 7, 10, 12
 
@@ -273,3 +274,40 @@ def test_a_student_sees_tomorrows_reminder_once(client, monkeypatch):
     second_page = client.get("/")
     assert second_page.status_code == 200
     assert expected not in second_page.get_data(as_text=True)
+
+
+def test_a_student_can_join_a_club_and_its_admin_can_accept(client):
+    login(client, SARA)
+    response = client.post("/clubs/robotics/join", follow_redirects=True)
+    assert b"Request sent" in response.data
+
+    login(client, ADMIN)
+    with client.application.app_context():
+        sara = get_db().execute("SELECT id FROM users WHERE name = 'Sara'").fetchone()["id"]
+    accept_url = f"/my-club/members/{sara}/accept"
+    response = client.get("/my-club")
+    assert accept_url.encode() in response.data
+
+    response = client.post(accept_url, follow_redirects=True)
+    page = response.get_data(as_text=True)
+    assert accept_url not in page
+    _, member_list_id, member_list = page.partition('id="club-members"')
+    assert member_list_id
+    assert ">Sara</span>" in member_list.split("</ul>", 1)[0]
+
+    login(client, SARA)
+    assert b"You are a member" in client.get("/clubs/robotics").data
+
+
+def test_an_admin_cannot_accept_a_request_for_another_club(client):
+    login(client, SARA)
+    client.post("/clubs/robotics/join")
+
+    with client.application.app_context():
+        sara = get_db().execute("SELECT id FROM users WHERE name = 'Sara'").fetchone()["id"]
+    login(client, DEBATE_ADMIN)
+    response = client.post(f"/my-club/members/{sara}/accept", follow_redirects=True)
+    assert b"There is no request from this student." in response.data
+
+    login(client, SARA)
+    assert b"Request sent" in client.get("/clubs/robotics").data

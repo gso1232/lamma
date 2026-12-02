@@ -5,7 +5,7 @@ The rules themselves live in seats.py and events.py; nothing here decides who ge
 
 from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 
-from . import auth, events, reminders, seats, ui
+from . import auth, events, members, reminders, seats, ui
 from . import clubs as club_rules
 from .db import get_db, today
 from .seed import CATEGORIES, ROOMS, TEST_PASSWORD
@@ -97,6 +97,9 @@ def clubs():
 @pages.route("/clubs/<club_id>")
 def club(club_id):
     the_club = get_club(club_id)
+    membership_status = None
+    if g.user is not None and g.user["role"] == "student":
+        membership_status = members.status(get_db(), the_club["id"], g.user["id"])
     upcoming = events.upcoming(get_db(), today(), club_id)
     days = ui.week(today())
     return render_template(
@@ -105,7 +108,38 @@ def club(club_id):
         reserved=sum(e["taken"] for e in upcoming),
         categories=sorted({e["category"] for e in upcoming}),
         standing={e["id"]: my_standing(e) for e in upcoming},
+        membership_club_id=the_club["id"], membership_status=membership_status,
     )
+
+
+@pages.route("/clubs/<club_id>/join", methods=["POST"])
+@auth.role_required("student")
+def join_club(club_id):
+    db = get_db()
+    if db.execute("SELECT id FROM clubs WHERE id = ?", (club_id,)).fetchone() is None:
+        abort(404)
+
+    try:
+        members.request(db, club_id, g.user["id"])
+    except members.MemberError as error:
+        flash(str(error))
+    else:
+        flash("Request sent.")
+
+    return redirect(url_for("pages.club", club_id=club_id))
+
+
+@pages.route("/my-club/members/<int:user_id>/accept", methods=["POST"])
+@auth.role_required("admin")
+def accept_club_member(user_id):
+    try:
+        members.accept(get_db(), g.user["club_id"], user_id)
+    except members.MemberError as error:
+        flash(str(error))
+    else:
+        flash("Membership accepted.")
+
+    return redirect(url_for("pages.my_club"))
 
 
 # ---------------------------------------------------------------- events and seats (S10 to S14)
@@ -255,7 +289,9 @@ def my_club():
     rows = events.for_club(db, g.user["club_id"], today())
     open_events = [e for e in rows if e["status"] == "approved" and not e["past"]]
     return render_template("my_club.html", club=get_club(g.user["club_id"]), rows=rows,
-                           who={e["id"]: events.attendees(db, e["id"]) for e in open_events}, open_events=open_events)
+                           who={e["id"]: events.attendees(db, e["id"]) for e in open_events}, open_events=open_events,
+                           membership_requests=members.requests(get_db(), g.user["club_id"]),
+                           club_members=members.members(get_db(), g.user["club_id"]))
 
 
 # ---------------------------------------------------------------- Student Affairs (S6, S7, S8)

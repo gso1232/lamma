@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from behave import given, then, when
 
-from lamma import clubs, create_app, events, reminders, seats
+from lamma import clubs, create_app, events, members, reminders, seats
 
 # ---------- helpers ----------
 
@@ -306,3 +306,27 @@ def count_reminders(context, name, expected):
 @then("the visit queues {expected:d} new reminders")
 def count_new_reminders(context, expected):
     assert context.last_reminders_sent == expected
+
+
+@given('"{name}" asked to join the Robotics club')
+def student_has_requested_membership(context, name):
+    members.request(context.db, "robotics", student(context, name))
+
+
+@when('"{name}" asks to join the Robotics club')
+def student_requests_membership(context, name):
+    context.error = None
+    try:
+        members.request(context.db, "robotics", student(context, name))
+    except members.MemberError as error:
+        context.error = str(error)
+
+
+@when('the Robotics admin accepts "{name}"')
+def admin_accepts_membership(context, name):
+    members.accept(context.db, "robotics", student(context, name))
+
+
+@then('"{name}" is a member of the Robotics club')
+def student_is_a_member(context, name):
+    assert members.status(context.db, "robotics", student(context, name)) == "member"
