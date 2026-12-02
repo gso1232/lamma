@@ -25,6 +25,9 @@
     <p class="c2 note">{{ seat_label(e) }}. Only students reserve seats.</p>
   {% elif standing.state == "going" %}
     <span class="lm-toast l1">✓ You have a seat</span>
+    {% if ticket_code %}
+      <p>Ticket code <span class="lm-drawer-pos" data-ticket-code>{{ ticket_code }}</span></p>
+    {% endif %}
     <p class="c2 note">It is in My events. Can't come? Cancel so the next person gets it.</p>
     {{ seat_form("cancel", "Cancel my seat", big=False) }}
   {% elif standing.state == "waiting" %}
