@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+
+{% block content %}
+{{ ui.pagehead("Profile", club.short | lower) }}
+
+<main class="lm-form">
+  <form method="post" action="{{ url_for('pages.club_profile') }}">
+    {{ ui.csrf() }}
+
+    <div class="lm-form-block">
+      <span class="l1">Public profile</span>
+      <div class="lm-fields">
+        {% call ui.field("tagline", "Tagline", {}) %}
+          <input type="text" id="tagline" name="tagline" value="{{ tagline or '' }}">
+        {% endcall %}
+
+        {% call ui.field("blurb", "Description", {}, wide=True) %}
+          <textarea id="blurb" name="blurb" rows="6" required>{{ blurb or '' }}</textarea>
+        {% endcall %}
+      </div>
+    </div>
+
+    <div class="lm-send">
+      <button class="lm-pill lm-pill--dark lm-pill--big l1" type="submit">Save profile</button>
+      <a href="{{ url_for('pages.my_club') }}">Cancel</a>
+    </div>
+  </form>
+</main>
+{% endblock %}

@@ -6,6 +6,7 @@ The rules themselves live in seats.py and events.py; nothing here decides who ge
 from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 
 from . import auth, events, seats, ui
+from . import clubs as club_rules
 from .db import get_db, today
 from .seed import CATEGORIES, ROOMS, TEST_PASSWORD
 
@@ -219,6 +220,30 @@ def new_event():
             return redirect(url_for("pages.my_club"))
     return render_template("new_event.html", club=get_club(g.user["club_id"]), form=form, errors=errors,
                            rooms=ROOMS, categories=CATEGORIES), (400 if errors else 200)
+
+
+@pages.route("/my-club/profile", methods=["GET", "POST"])
+@auth.role_required("admin")
+def club_profile():
+    db = get_db()
+    club_id = g.user["club_id"]
+    club = db.execute("SELECT * FROM clubs WHERE id = ?", (club_id,)).fetchone()
+    if club is None:
+        abort(404)
+
+    tagline, blurb = club["tagline"], club["blurb"]
+    if request.method == "POST":
+        tagline = request.form.get("tagline", "")
+        blurb = request.form.get("blurb", "")
+        try:
+            club_rules.update_profile(db, club_id, club_id, tagline=tagline, blurb=blurb)
+        except club_rules.ProfileError as error:
+            flash(str(error))
+        else:
+            flash("Club profile saved.")
+            return redirect(url_for("pages.my_club"))
+
+    return render_template("club_profile.html", club=club, tagline=tagline, blurb=blurb)
 
 
 @pages.route("/my-club")
