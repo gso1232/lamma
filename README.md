@@ -30,6 +30,13 @@ docker build -t lamma .
 docker run -p 8000:8000 lamma     # then open http://localhost:8000
 ```
 
+### Live demo
+
+<https://lamma-clubs.vercel.app> (Vercel, test data only). Same code, one difference: a web host keeps no
+files, so there the app is given a Postgres database (Neon, free tier) through `DATABASE_URL` instead of
+`instance/lamma.sqlite`. `src/lamma/pg.py` makes that connection behave like the SQLite one, so the rules in
+`seats.py` and the other files did not change. To publish a new version: `vercel deploy --prod` in this folder.
+
 ### Test accounts
 
 Every test account has the password `lamma123`.
@@ -75,9 +82,11 @@ It was written test-first: `tests/test_seats.py` (15 tests, including two thread
 
 ```
 run.py                      start the app on this computer
+wsgi.py  build_public.py    how the web host starts the app and serves its static files
 src/lamma/
   __init__.py               create_app(): settings, first-start test data
   db.py  schema.sql         the SQLite connection, transactions, the seven tables
+  pg.py                     the same connection on Postgres, used only by the live demo
   seats.py                  THE KEY RULE: reserve, cancel, automatic promotion     (S10, S12, S13, S14)
   events.py                 create / approve / reject, room clash, page queries    (S3, S5-S9, S15, S16)
   auth.py                   log in, roles, the form token                          (S1)

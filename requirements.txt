@@ -1,4 +1,6 @@
 flask>=3.0
+psycopg[binary]>=3.2      # only used on the web host (Postgres)
+tzdata>=2024.1            # Cairo time on the web host
 gunicorn>=22.0; sys_platform != "win32"
 
 # development and CI

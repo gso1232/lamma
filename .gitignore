@@ -10,3 +10,8 @@ instance/
 .env
 .vscode/
 .DS_Store
+public/
+.vercel
+.env*
+
+.vercel

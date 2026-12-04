@@ -7,6 +7,7 @@ from flask import Flask
 
 from . import auth, ui
 from .db import close_db, connect, today
+from .pg import is_address
 from .seed import seed, seeded_for
 
 # the folder that holds src/: the database file goes in <project>/instance/
@@ -17,13 +18,17 @@ def create_app(config=None):
     app = Flask(__name__)
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("LAMMA_SECRET", "dev-only-not-a-secret"),
-        DATABASE=os.environ.get("LAMMA_DATABASE") or os.path.join(PROJECT_ROOT, "instance", "lamma.sqlite"),
+        # a file on a laptop; on a web host, the Postgres address the host provides
+        DATABASE=(os.environ.get("LAMMA_DATABASE") or os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+                  or os.path.join(PROJECT_ROOT, "instance", "lamma.sqlite")),
         TODAY=os.environ.get("LAMMA_TODAY"),               # fix "today" for a demo or a test; empty = the real date
         DEMO_TOOLS=os.environ.get("LAMMA_DEMO", "1") == "1",  # the "Demo" panel: switch test account, reset test data
         CSRF=True,
     )
     app.config.update(config or {})
-    os.makedirs(os.path.dirname(app.config["DATABASE"]), exist_ok=True)
+    on_postgres = is_address(app.config["DATABASE"])
+    if not on_postgres:
+        os.makedirs(os.path.dirname(app.config["DATABASE"]), exist_ok=True)
 
     app.teardown_appcontext(close_db)
     app.before_request(auth.load_user)
@@ -56,6 +61,7 @@ def create_app(config=None):
 
     app.fill_database = fill_database
     # First start: load the test week. In demo mode, load it again each new day so it always starts today.
-    if not os.path.exists(app.config["DATABASE"]) or (app.config["DEMO_TOOLS"] and test_week_is_stale()):
+    empty = test_week_is_stale() if on_postgres else not os.path.exists(app.config["DATABASE"])
+    if empty or (app.config["DEMO_TOOLS"] and test_week_is_stale()):
         fill_database()
     return app

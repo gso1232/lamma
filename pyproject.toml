@@ -3,7 +3,7 @@ name = "lamma"
 version = "0.1.0"
 description = "Lamma - Student Clubs & Events Hub (Team 12, SET 312)"
 requires-python = ">=3.10"
-dependencies = ["flask>=3.0"]
+dependencies = ["flask>=3.0", "psycopg[binary]>=3.2", "tzdata>=2024.1"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
@@ -15,3 +15,10 @@ extend-exclude = ["src/lamma/static"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
+
+# ---------- hosting on Vercel ----------
+[tool.vercel]
+entrypoint = "wsgi:app"
+
+[tool.vercel.scripts]
+build = "python build_public.py"
