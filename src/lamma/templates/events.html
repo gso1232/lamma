@@ -19,6 +19,6 @@
 {# The drawer. A card opens it in place; /events?e=3 opens it straight away. #}
 <div class="lm-drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title"{% if opened %} data-open="{{ opened.id }}"{% endif %}>
   <div class="lm-drawer-scrim"></div>
-  <div class="lm-drawer-panel">{% if opened %}{% with e = opened %}{% include "_panel.html" %}{% endwith %}{% endif %}</div>
+  <div class="lm-drawer-panel" data-lenis-prevent>{% if opened %}{% with e = opened %}{% include "_panel.html" %}{% endwith %}{% endif %}</div>
 </div>
 {% endblock %}

@@ -37,7 +37,7 @@
    The server checks the reason again: an empty reason comes back here with the message shown. #}
 <div class="lm-drawer" id="reject" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title"{% if rejecting %} data-open="{{ rejecting.id }}"{% endif %}>
   <div class="lm-drawer-scrim"></div>
-  <div class="lm-drawer-panel">
+  <div class="lm-drawer-panel" data-lenis-prevent>
     {% for e in waiting %}
     <div data-reject-panel="{{ e.id }}"{% if not rejecting or rejecting.id != e.id %} hidden{% endif %}>
       <button class="lm-drawer-close lm-circle" aria-label="Close">✕</button>

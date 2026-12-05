@@ -44,7 +44,7 @@
 </nav>
 <div class="lm-menu" id="menu" hidden>
   <div class="lm-menu-scrim"></div>
-  <div class="lm-menu-panel callout">
+  <div class="lm-menu-panel callout" data-lenis-prevent>
     <div class="lm-menu-who l2"><span>{% if user %}{{ user.email }}{% else %}Not logged in{% endif %}</span>
       {% if user %}<a href="{{ url_for('pages.logout') }}">Log out</a>{% else %}<a href="{{ url_for('pages.login') }}">Log in</a>{% endif %}</div>
     {% for text, endpoint in menu %}<a href="{{ url_for(endpoint) }}"{% if endpoint == request.endpoint %} aria-current="page"{% endif %}>{{ text }}</a>{% endfor %}
