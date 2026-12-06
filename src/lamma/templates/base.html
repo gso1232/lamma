@@ -24,7 +24,7 @@
 <footer class="lm-footer">
   <p class="l1 lm-center" style="margin-bottom:28px">Built by Team 12 · SET 312 Agile Software Engineering</p>
   <div class="lm-team" data-lm="team">
-    {% for name, role in team %}<div class="lm-member"><span class="t5">{{ initials(name) }}</span><span class="l1">{{ name }}</span><span class="l2">{{ role }}</span></div>{% endfor %}
+    {% for name, role, before in team %}<div class="lm-member"><span class="t5">{{ initials(name) }}</span><span class="l1">{{ name }}</span><span class="l2">{{ role }}</span>{% if before %}<span class="l2 lm-member-before">{{ before }}</span>{% endif %}</div>{% endfor %}
   </div>
   <p class="t5 lm-footer-line">Every club. Every seat. One place.</p>
   <div class="lm-footer-legal s3 up">

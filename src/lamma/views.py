@@ -18,8 +18,14 @@ DEMO_ACCOUNTS = [
     ("admin.robotics@test.lamma", "Club admin"),
     ("officer@test.lamma", "Student Affairs"),
 ]
-TEAM = [("Mohamed Samy", "Developer"), ("Hamza Khaled", "Developer"), ("Sami Mohamed", "Scrum Master"),
-        ("Ahmed Abdelhaleem", "Product Owner"), ("Zeyad Ali", "Developer")]
+# (name, role now, role in Sprints 0-2 when it was different). Roles rotated at Sprint 3.
+TEAM = [
+    ("Mohamed Samy", "CI-CD", "Product Owner, Sprints 0-2"),
+    ("Hamza Khaled", "Developer", "Scrum Master, Sprints 0-2"),
+    ("Sami Mohamed", "Scrum Master", "From Sprint 3"),
+    ("Ahmed Abdelhaleem", "Product Owner", "From Sprint 3"),
+    ("Zeyad Ali", "Developer", ""),
+]
 
 
 def take_notices():

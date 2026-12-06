@@ -261,6 +261,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 16px; }
 .lm-member:nth-child(even) { margin-top: 14%; }
 .lm-member .t5 { color: var(--lm-white); }
+.lm-member .lm-member-before { opacity: .62; text-transform: none; margin-top: 2px; }
 .lm-footer-line { margin-top: clamp(70px, 10vw, 130px); text-align: center; }
 .lm-footer-legal { margin-top: 40px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .lm-footer-legal > div { display: flex; gap: 24px; flex-wrap: wrap; }
